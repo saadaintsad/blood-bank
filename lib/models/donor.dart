@@ -45,9 +45,13 @@ class DonorProfile {
   /// Green, Yellow or Red. Set from [lastDonationDate] at registration.
   final DonorStatus status;
 
-  /// A copy with a new status or last donation date, e.g. after the donor
-  /// switches to Not available or records a donation.
-  DonorProfile copyWith({DonorStatus? status, DateTime? lastDonationDate}) {
+  /// A copy with a new status, last donation date or alerts setting,
+  /// e.g. after the donor switches to Not available or records a donation.
+  DonorProfile copyWith({
+    DonorStatus? status,
+    DateTime? lastDonationDate,
+    bool? receiveAlerts,
+  }) {
     return DonorProfile(
       userId: userId,
       bloodGroup: bloodGroup,
@@ -57,8 +61,31 @@ class DonorProfile {
       area: area,
       extraLocationDetails: extraLocationDetails,
       lastDonationDate: lastDonationDate ?? this.lastDonationDate,
-      receiveAlerts: receiveAlerts,
+      receiveAlerts: receiveAlerts ?? this.receiveAlerts,
       status: status ?? this.status,
+    );
+  }
+
+  /// A copy with a new location, after Edit profile.
+  ///
+  /// Not part of copyWith, because there `null` means "keep the old value",
+  /// and here [extraLocationDetails] may be cleared on purpose (null).
+  DonorProfile withLocation({
+    required String district,
+    required String area,
+    required String? extraLocationDetails,
+  }) {
+    return DonorProfile(
+      userId: userId,
+      bloodGroup: bloodGroup,
+      gender: gender,
+      dateOfBirth: dateOfBirth,
+      district: district,
+      area: area,
+      extraLocationDetails: extraLocationDetails,
+      lastDonationDate: lastDonationDate,
+      receiveAlerts: receiveAlerts,
+      status: status,
     );
   }
 }

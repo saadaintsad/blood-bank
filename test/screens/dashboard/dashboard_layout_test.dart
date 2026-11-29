@@ -1,3 +1,4 @@
+import 'package:bloodbank/data/mock/mock_auth_repository.dart';
 import 'package:bloodbank/data/mock/mock_donation_repository.dart';
 import 'package:bloodbank/data/mock/mock_donor_repository.dart';
 import 'package:bloodbank/data/mock/mock_interest_repository.dart';
@@ -5,6 +6,7 @@ import 'package:bloodbank/data/mock/mock_request_repository.dart';
 import 'package:bloodbank/data/mock/mock_store.dart';
 import 'package:bloodbank/models/enums.dart';
 import 'package:bloodbank/models/user.dart';
+import 'package:bloodbank/providers/auth_provider.dart';
 import 'package:bloodbank/providers/dashboard_provider.dart';
 import 'package:bloodbank/screens/dashboard/dashboard_screen.dart';
 import 'package:flutter/material.dart';
@@ -52,16 +54,23 @@ void main() {
   /// The Dashboard for [user], on a fresh store.
   Widget dashboardFor(AppUser user, {MockStore? store}) {
     final data = store ?? MockStore(today: today, now: now);
+    final donors = MockDonorRepository(data, delay: Duration.zero);
     return ChangeNotifierProvider(
-      create: (_) => DashboardProvider(
-        MockRequestRepository(data, delay: Duration.zero),
-        MockDonorRepository(data, delay: Duration.zero),
-        MockDonationRepository(data, delay: Duration.zero),
-        MockInterestRepository(data, delay: Duration.zero),
-        user: user,
-        clock: () => data.now,
-      )..load(),
-      child: const DashboardScreen(),
+      // The profile card reads the app-wide user from AuthProvider. Nobody
+      // is logged in here, so it falls back to the Dashboard's [user].
+      create: (_) =>
+          AuthProvider(MockAuthRepository(data, delay: Duration.zero), donors),
+      child: ChangeNotifierProvider(
+        create: (_) => DashboardProvider(
+          MockRequestRepository(data, delay: Duration.zero),
+          donors,
+          MockDonationRepository(data, delay: Duration.zero),
+          MockInterestRepository(data, delay: Duration.zero),
+          user: user,
+          clock: () => data.now,
+        )..load(),
+        child: const DashboardScreen(),
+      ),
     );
   }
 

@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donation_repository.dart';
 import '../data/repositories/donor_repository.dart';
 import '../data/repositories/interest_repository.dart';
@@ -14,6 +12,7 @@ import '../utils/donate_question_rules.dart' as questions;
 import '../utils/donation_history.dart' as history;
 import '../utils/eligibility.dart';
 import '../utils/request_rules.dart' as rules;
+import 'safe_change_notifier.dart';
 
 /// The state of the Dashboard ("Home screen and dashboard" in
 /// docs/requirements.md).
@@ -21,7 +20,7 @@ import '../utils/request_rules.dart' as rules;
 /// Everyone gets their requests. Donors also get their profile, donations
 /// and any "Did you donate?" questions. app.dart creates a new one each
 /// time the Dashboard opens.
-class DashboardProvider extends ChangeNotifier {
+class DashboardProvider extends SafeChangeNotifier {
   DashboardProvider(
     this._requestRepository,
     this._donorRepository,

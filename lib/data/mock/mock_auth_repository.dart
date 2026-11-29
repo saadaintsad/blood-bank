@@ -56,6 +56,36 @@ class MockAuthRepository implements AuthRepository {
     return user;
   }
 
+  @override
+  Future<AppUser> updateName(String userId, {required String name}) async {
+    await Future.delayed(delay);
+
+    final user = _store.userById(userId);
+    if (user == null) {
+      throw const AuthException('Your account could not be found.');
+    }
+    final updated = user.copyWith(name: name.trim());
+    // Accounts are stored by phone, so replace the entry under that key.
+    _store.usersByPhone[user.phone] = updated;
+    return _withDonorFlag(updated);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String phone,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await Future.delayed(delay);
+
+    // Asking for the current password stops someone who picks up an
+    // unlocked phone from taking over the account.
+    if (_store.passwordsByPhone[phone] != currentPassword) {
+      throw const AuthException('Current password is wrong.');
+    }
+    _store.passwordsByPhone[phone] = newPassword;
+  }
+
   /// A user is a donor when the store holds a donor profile for them.
   /// Deciding it here (not saving a flag) means it can never get out of
   /// step with the profiles that MockDonorRepository saves.

@@ -78,4 +78,73 @@ void main() {
       throwsA(isA<AuthException>()),
     );
   });
+
+  group('updateName', () {
+    test(
+      'changes the stored name, trimmed, and keeps the donor flag',
+      () async {
+        final updated = await repository.updateName(
+          'user-2',
+          name: '  Renamed Donor  ',
+        );
+        final loggedIn = await repository.logIn(
+          phone: '01700000002',
+          password: samplePassword,
+        );
+
+        expect(updated.name, 'Renamed Donor');
+        expect(updated.isDonor, isTrue);
+        expect(loggedIn.name, 'Renamed Donor'); // Saved, not just returned.
+      },
+    );
+
+    test('throws for an account that does not exist', () {
+      expect(
+        repository.updateName('user-999', name: 'Nobody'),
+        throwsA(isA<AuthException>()),
+      );
+    });
+  });
+
+  group('changePassword', () {
+    test('a wrong current password throws and keeps the old one', () async {
+      await expectLater(
+        repository.changePassword(
+          phone: '01700000001',
+          currentPassword: 'not-it-1',
+          newPassword: 'newpass123',
+        ),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.message,
+            'message',
+            'Current password is wrong.',
+          ),
+        ),
+      );
+      final user = await repository.logIn(
+        phone: '01700000001',
+        password: samplePassword,
+      );
+      expect(user.name, 'Sample Seeker');
+    });
+
+    test('after a change only the new password logs in', () async {
+      await repository.changePassword(
+        phone: '01700000001',
+        currentPassword: samplePassword,
+        newPassword: 'newpass123',
+      );
+
+      final user = await repository.logIn(
+        phone: '01700000001',
+        password: 'newpass123',
+      );
+      expect(user.name, 'Sample Seeker');
+      expect(
+        repository.logIn(phone: '01700000001', password: samplePassword),
+        throwsA(isA<AuthException>()),
+      );
+    });
+  });
 }

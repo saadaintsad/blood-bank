@@ -57,7 +57,7 @@ class _SeekerSignupFormState extends State<SeekerSignupForm> {
 
     if (success) {
       returnHomeAfterSignUp(
-        Navigator.of(context),
+        context,
         continueToFindBlood: widget.continueToFindBlood,
       );
     }

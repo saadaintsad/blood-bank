@@ -127,6 +127,50 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Saves Edit profile: the name for everyone, and for donors also the
+  /// location ([district], [area], [extraLocationDetails]). Returns true
+  /// on success. Pass a null [district] for users who aren't donors.
+  ///
+  /// Blood group, gender, date of birth and phone are locked, so they are
+  /// not parameters here (see the Profile screen for why).
+  Future<bool> updateProfile({
+    required String name,
+    String? district,
+    String? area,
+    String? extraLocationDetails,
+  }) {
+    return _run(() async {
+      final user = _currentUser!;
+      final updated = await _authRepository.updateName(user.id, name: name);
+      // Keep isDonor from our copy: registering in this session already
+      // set it, whatever the repository says.
+      _currentUser = updated.copyWith(isDonor: user.isDonor);
+      if (_donorProfile != null && district != null && area != null) {
+        _donorProfile = await _donorRepository.updateLocation(
+          user.id,
+          district: district,
+          area: area,
+          extraLocationDetails: extraLocationDetails,
+        );
+      }
+    });
+  }
+
+  /// Changes the logged-in user's password. Returns true on success;
+  /// otherwise [errorMessage] says why (e.g. a wrong current password).
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _run(() async {
+      await _authRepository.changePassword(
+        phone: _currentUser!.phone,
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    });
+  }
+
   /// Logs the current user out.
   ///
   /// With mock data there is nothing to tell a server, so we only clear
@@ -141,8 +185,8 @@ class AuthProvider extends ChangeNotifier {
   /// Runs [action] with the spinner on, and turns a repository error into
   /// [errorMessage]. Returns true if [action] finished without an error.
   ///
-  /// logIn, signUp and registerDonor all need the same steps, so they share
-  /// this helper instead of repeating them.
+  /// logIn, signUp, registerDonor and the profile edits all need the same
+  /// steps, so they share this helper instead of repeating them.
   Future<bool> _run(Future<void> Function() action) async {
     _isLoading = true;
     _errorMessage = null;

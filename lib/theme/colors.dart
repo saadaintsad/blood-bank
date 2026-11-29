@@ -27,6 +27,10 @@ class AppColors {
   /// Text and icons placed on top of [primary].
   static const Color onPrimary = Color(0xFFFFFFFF);
 
+  /// White at about 78% opacity: secondary text on the crimson app bar,
+  /// such as the unselected tab in the Requests tab bar.
+  static const Color onPrimaryMuted = Color(0xC7FFFFFF);
+
   // ---------------------------------------------------------------------------
   // Surfaces
   // ---------------------------------------------------------------------------

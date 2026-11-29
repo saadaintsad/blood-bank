@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/dashboard_provider.dart';
+import '../../../providers/main_tab_provider.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/app_routes.dart';
+import '../../../utils/navigation.dart';
 import '../dashboard_navigation.dart';
 import 'availability_card.dart';
 import 'donor_stats_card.dart';
@@ -63,7 +65,11 @@ class DonorSection extends StatelessWidget {
         gap,
         OpenRequestsTile(
           district: profile.district,
-          onTap: () => openFromDashboard(context, AppRoutes.openRequests),
+          onTap: () => showTab(
+            context,
+            AppTab.requests,
+            requestsView: RequestsView.open,
+          ),
         ),
       ],
     );

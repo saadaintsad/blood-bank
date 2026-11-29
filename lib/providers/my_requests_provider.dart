@@ -1,13 +1,12 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/request_repository.dart';
 import '../models/blood_request.dart';
 import '../models/enums.dart';
 import '../utils/request_rules.dart' as rules;
+import 'safe_change_notifier.dart';
 
 /// The state of the My Requests screen: the user's requests and the
 /// Mark Fulfilled / Cancel actions.
-class MyRequestsProvider extends ChangeNotifier {
+class MyRequestsProvider extends SafeChangeNotifier {
   MyRequestsProvider(
     this._repository, {
     required this.userId,

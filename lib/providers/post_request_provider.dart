@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/request_repository.dart';
 import '../models/blood_request.dart';
 import '../models/new_blood_request.dart';
@@ -7,12 +5,13 @@ import '../models/user.dart';
 import '../utils/eligibility.dart' show dateOnly;
 import '../utils/phone_number.dart';
 import '../utils/request_rules.dart';
+import 'safe_change_notifier.dart';
 
 /// The state of the Post Request form.
 ///
 /// app.dart creates one each time the screen opens and calls [load], which
 /// checks the 3-open-requests limit before the user types anything.
-class PostRequestProvider extends ChangeNotifier {
+class PostRequestProvider extends SafeChangeNotifier {
   PostRequestProvider(
     this._repository, {
     required this.owner,

@@ -68,7 +68,7 @@ class _RegistrationBodyState extends State<_RegistrationBody> {
         : auth.errorMessage!;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
-    if (success) returnHomeAfterSignUp(Navigator.of(context));
+    if (success) returnHomeAfterSignUp(context);
   }
 
   Future<void> _createSeekerAccount(
@@ -84,7 +84,7 @@ class _RegistrationBodyState extends State<_RegistrationBody> {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
     if (success) {
-      returnHomeAfterSignUp(Navigator.of(context), continueToFindBlood: true);
+      returnHomeAfterSignUp(context, continueToFindBlood: true);
     }
   }
 

@@ -1,51 +1,78 @@
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 
-import 'app_routes.dart';
+import '../providers/auth_provider.dart';
+import '../providers/main_tab_provider.dart';
 
-/// Closes every screen above Home after the user creates an account.
+/// Closes every screen above the bottom navigation and shows [tab].
 ///
-/// When [continueToFindBlood] is true, it then opens Find Blood, because
-/// the user started there (Home > Find Blood > Sign up).
+/// Use it instead of pushing Find Blood, My Requests or Open Requests:
+/// those are tabs now, so pushing them would put a second copy on top.
+/// Selecting a tab always builds it fresh, so it shows new data.
+void showTab(
+  BuildContext context,
+  AppTab tab, {
+  RequestsView requestsView = RequestsView.mine,
+}) {
+  // Read both before popping: the screen this context belongs to may be
+  // one of those being closed.
+  final tabs = context.read<MainTabProvider>();
+  final navigator = Navigator.of(context);
+  // popUntil keeps removing the top screen until the test is true.
+  // route.isFirst is true for the bottom screen of the stack: the root
+  // (Home when logged out, the tabs when logged in).
+  navigator.popUntil((route) => route.isFirst);
+  tabs.select(tab, requestsView: requestsView);
+}
+
+/// Closes every screen above the tabs after the user creates an account
+/// or becomes a donor.
+///
+/// When [continueToFindBlood] is true it shows the Find Blood tab, because
+/// the user started there (Home > Find Blood > Sign up). Otherwise Home.
 void returnHomeAfterSignUp(
-  NavigatorState navigator, {
+  BuildContext context, {
   bool continueToFindBlood = false,
 }) {
-  // popUntil keeps removing the top screen until the test is true.
-  // route.isFirst is true for the bottom screen of the stack, Home.
-  navigator.popUntil((route) => route.isFirst);
-  if (continueToFindBlood) {
-    navigator.pushNamed(AppRoutes.findBlood);
-  }
+  showTab(context, continueToFindBlood ? AppTab.findBlood : AppTab.home);
+}
+
+/// Logs out and goes back to the logged-out Home screen.
+void logOutToHome(BuildContext context) {
+  final auth = context.read<AuthProvider>();
+  showTab(context, AppTab.home);
+  // The root screen watches AuthProvider, so it swaps the tabs for the
+  // logged-out Home as soon as this notifies.
+  auth.logOut();
 }
 
 /// Where Post Request was opened from. It decides where the user lands
 /// after posting. Pass it as `arguments` to AppRoutes.postRequest.
 enum PostRequestOrigin {
-  /// Home's Post Request button. Goes on to My Requests.
+  /// Post Request buttons on Home and the Dashboard. Goes on to the
+  /// Requests tab (My Requests).
   home,
 
   /// My Requests' "+" button. Goes back to My Requests, which reloads.
   myRequests,
 
   /// The "Post a blood request to see numbers" banner on Find Blood or
-  /// Donor details. Goes back to a fresh Find Blood, which now fills in
+  /// Donor details. Goes to a fresh Find Blood tab, which now fills in
   /// from the new request and shows phone numbers.
   contactBanner,
 }
 
 /// Moves on after a request is posted (see [PostRequestOrigin]).
-void leavePostRequest(NavigatorState navigator, PostRequestOrigin origin) {
+void leavePostRequest(BuildContext context, PostRequestOrigin origin) {
   switch (origin) {
     case PostRequestOrigin.home:
-      // Replace, so Back from My Requests goes Home, not to the form.
-      navigator.pushReplacementNamed(AppRoutes.myRequests);
+      showTab(context, AppTab.requests);
     case PostRequestOrigin.myRequests:
       // `true` tells My Requests something changed.
-      navigator.pop(true);
+      Navigator.of(context).pop(true);
     case PostRequestOrigin.contactBanner:
-      // The old Find Blood screen loaded before the request existed, so
-      // replace it with a new one that checks again.
-      navigator.popUntil((route) => route.isFirst);
-      navigator.pushNamed(AppRoutes.findBlood);
+      // The old Find Blood loaded before the request existed; showTab
+      // builds a new one that checks again.
+      showTab(context, AppTab.findBlood);
   }
 }

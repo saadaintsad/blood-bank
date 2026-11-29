@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
-import '../../theme/colors.dart';
+import '../../providers/main_tab_provider.dart';
 import '../../theme/spacing.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/navigation.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/message_panel.dart';
+import '../../widgets/overlap_band.dart';
 import '../../widgets/section_header.dart';
 import 'dashboard_navigation.dart';
 import 'widgets/become_donor_card.dart';
@@ -33,7 +35,16 @@ class DashboardScreen extends StatelessWidget {
     final dashboard = context.watch<DashboardProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
+            onPressed: () => openFromDashboard(context, AppRoutes.settings),
+          ),
+        ],
+      ),
       // RefreshIndicator: pull down to load everything again.
       body: RefreshIndicator(
         onRefresh: dashboard.refresh,
@@ -54,29 +65,14 @@ class DashboardScreen extends StatelessWidget {
   /// The profile card overlapping the bottom edge of the crimson band
   /// (the app's signature layout, as on Home and Login).
   Widget _buildBand(BuildContext context, DashboardProvider dashboard) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.md,
+    return OverlapBand(
+      child: ProfileCard(
+        // The app-wide user, so a name saved in Edit profile shows here
+        // straight away. Falls back to the user the Dashboard was made for.
+        user: context.watch<AuthProvider>().currentUser ?? dashboard.user,
+        profile: dashboard.profile,
+        onTap: () => openFromDashboard(context, AppRoutes.profile),
       ),
-      // A gradient with two hard stops: crimson above, card stock below,
-      // so the band seems to run behind the top half of the card.
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.primary,
-            AppColors.primary,
-            AppColors.background,
-            AppColors.background,
-          ],
-          stops: [0, 0.5, 0.5, 1],
-        ),
-      ),
-      child: ProfileCard(user: dashboard.user, profile: dashboard.profile),
     );
   }
 
@@ -108,7 +104,7 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (dashboard.isDonor) const DonateQuestionList(),
         QuickActions(
-          onFindBlood: () => openFromDashboard(context, AppRoutes.findBlood),
+          onFindBlood: () => showTab(context, AppTab.findBlood),
           onPostRequest: () => openFromDashboard(
             context,
             AppRoutes.postRequest,
@@ -126,7 +122,7 @@ class DashboardScreen extends StatelessWidget {
         MyRequestsSummary(
           requests: dashboard.recentRequests,
           statusOf: dashboard.statusOf,
-          onSeeAll: () => openFromDashboard(context, AppRoutes.myRequests),
+          onSeeAll: () => showTab(context, AppTab.requests),
           onOpenRequest: (request) => openFromDashboard(
             context,
             AppRoutes.requestDetails,

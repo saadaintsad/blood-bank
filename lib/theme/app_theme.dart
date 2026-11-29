@@ -95,6 +95,18 @@ class AppTheme {
 
       inputDecorationTheme: _inputTheme(textTheme),
 
+      // Tabs sit inside the crimson app bar (Requests: Mine / Open), so
+      // they use white text and a white underline.
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.onPrimary,
+        unselectedLabelColor: AppColors.onPrimaryMuted,
+        indicatorColor: AppColors.onPrimary,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelStyle: textTheme.titleSmall,
+        unselectedLabelStyle: textTheme.titleSmall,
+      ),
+
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primarySoft,

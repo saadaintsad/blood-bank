@@ -142,4 +142,44 @@ class MockDonorRepository implements DonorRepository {
     _store.donorProfilesByUserId[userId] = updated;
     return updated;
   }
+
+  @override
+  Future<DonorProfile> updateLocation(
+    String userId, {
+    required String district,
+    required String area,
+    String? extraLocationDetails,
+  }) async {
+    await Future.delayed(delay);
+    final profile = _profileOf(userId);
+    final extra = extraLocationDetails?.trim() ?? '';
+    final updated = profile.withLocation(
+      district: district,
+      area: area.trim(),
+      // Store "no extra details" as null, not as an empty string.
+      extraLocationDetails: extra.isEmpty ? null : extra,
+    );
+    _store.donorProfilesByUserId[userId] = updated;
+    return updated;
+  }
+
+  @override
+  Future<DonorProfile> setReceiveAlerts(
+    String userId, {
+    required bool receiveAlerts,
+  }) async {
+    await Future.delayed(delay);
+    final updated = _profileOf(userId).copyWith(receiveAlerts: receiveAlerts);
+    _store.donorProfilesByUserId[userId] = updated;
+    return updated;
+  }
+
+  /// The saved profile of [userId], or a DonorException for non-donors.
+  DonorProfile _profileOf(String userId) {
+    final profile = _store.donorProfilesByUserId[userId];
+    if (profile == null) {
+      throw const DonorException('You are not registered as a donor.');
+    }
+    return profile;
+  }
 }

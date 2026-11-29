@@ -1,13 +1,12 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donation_repository.dart';
 import '../models/donation.dart';
 import '../utils/donation_history.dart';
 import '../utils/eligibility.dart';
+import 'safe_change_notifier.dart';
 
 /// The state of the Add donation form: date (required, not in the
 /// future), hospital or place and a note (both optional).
-class AddDonationProvider extends ChangeNotifier {
+class AddDonationProvider extends SafeChangeNotifier {
   AddDonationProvider(
     this._repository, {
     required this.donorId,

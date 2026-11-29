@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../providers/auth_provider.dart';
 import '../../theme/spacing.dart';
-import '../../utils/app_routes.dart';
 import '../../utils/constants.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/home_footer.dart';
@@ -15,7 +12,8 @@ import 'home_content.dart';
 import 'widgets/home_actions.dart';
 import 'widgets/home_donor_card.dart';
 
-/// The Home screen. Anyone can see it, logged in or not.
+/// The Home screen. Anyone can see it, logged in or not. Logged-in users
+/// see it as the first tab of the bottom navigation (MainShell).
 ///
 /// It explains what Reddify does and shows the main actions. Which
 /// actions appear depends on login state (see HomeActions).
@@ -24,35 +22,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().currentUser;
-    final isLoggedIn = user != null;
-
     return Scaffold(
-      appBar: AppBar(
-        title: const AppLogo(onDark: true),
-        actions: [
-          // My Requests and Open Requests now live on the Dashboard.
-          if (isLoggedIn)
-            IconButton(
-              icon: const Icon(Icons.space_dashboard_outlined),
-              tooltip: 'Dashboard',
-              onPressed: () async {
-                final auth = context.read<AuthProvider>();
-                await Navigator.pushNamed(context, AppRoutes.dashboard);
-                // The Dashboard may have changed the donor's status or
-                // donations, which the hero card shows.
-                await auth.refreshDonorProfile();
-              },
-            ),
-          // Temporary: log out lives here until the Profile screen exists.
-          if (isLoggedIn)
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Log out',
-              onPressed: () => context.read<AuthProvider>().logOut(),
-            ),
-        ],
-      ),
+      // No actions here: logged-in users move around with the bottom
+      // navigation (MainShell), and log out in Settings.
+      appBar: AppBar(title: const AppLogo(onDark: true)),
       // SingleChildScrollView + Column, because this page is a short,
       // fixed set of sections (not a long list that needs ListView.builder).
       body: SingleChildScrollView(

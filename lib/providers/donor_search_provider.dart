@@ -1,17 +1,16 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donor_repository.dart';
 import '../data/repositories/request_repository.dart';
 import '../models/blood_request.dart';
 import '../models/donor_search_filters.dart';
 import '../models/donor_search_result.dart';
+import 'safe_change_notifier.dart';
 
 /// The state of the Find Blood screen: the filters, the results and
 /// whether the viewer may see phone numbers.
 ///
 /// app.dart creates a new one each time Find Blood opens, so the filters
 /// start fresh on every visit.
-class DonorSearchProvider extends ChangeNotifier {
+class DonorSearchProvider extends SafeChangeNotifier {
   DonorSearchProvider(
     this._donorRepository,
     this._requestRepository, {

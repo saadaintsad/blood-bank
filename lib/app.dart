@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'app_pages.dart';
 import 'data/mock/mock_auth_repository.dart';
 import 'data/mock/mock_donation_repository.dart';
 import 'data/mock/mock_donor_repository.dart';
@@ -11,29 +12,16 @@ import 'data/repositories/donation_repository.dart';
 import 'data/repositories/donor_repository.dart';
 import 'data/repositories/interest_repository.dart';
 import 'data/repositories/request_repository.dart';
-import 'providers/add_donation_provider.dart';
 import 'providers/auth_provider.dart';
-import 'providers/dashboard_provider.dart';
-import 'providers/donation_history_provider.dart';
-import 'providers/donor_search_provider.dart';
-import 'providers/my_requests_provider.dart';
-import 'providers/open_requests_provider.dart';
-import 'providers/post_request_provider.dart';
-import 'providers/request_details_provider.dart';
+import 'providers/main_tab_provider.dart';
 import 'screens/auth/donor_registration/donor_registration_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/seeker_signup_screen.dart';
 import 'screens/coming_soon/coming_soon_screen.dart';
-import 'screens/dashboard/dashboard_screen.dart';
-import 'screens/donor/add_donation_screen.dart';
-import 'screens/donor/donation_history_screen.dart';
 import 'screens/donor/donor_details_screen.dart';
-import 'screens/home/home_screen.dart';
-import 'screens/requests/my_requests_screen.dart';
-import 'screens/requests/open_requests_screen.dart';
-import 'screens/requests/post_request_screen.dart';
-import 'screens/requests/request_details_screen.dart';
-import 'screens/search/find_blood_screen.dart';
+import 'screens/home/root_screen.dart';
+import 'screens/profile/change_password_screen.dart';
+import 'screens/profile/profile_screen.dart';
 import 'theme/app_theme.dart';
 import 'utils/app_routes.dart';
 import 'utils/constants.dart';
@@ -82,6 +70,9 @@ class _ReddifyAppState extends State<ReddifyApp> {
             context.read<DonorRepository>(),
           ),
         ),
+        // Which bottom navigation tab is showing. Up here (not inside the
+        // tabs) so screens pushed on top can switch tabs too.
+        ChangeNotifierProvider(create: (_) => MainTabProvider()),
       ],
       child: MaterialApp(
         title: AppStrings.appName,
@@ -91,117 +82,35 @@ class _ReddifyAppState extends State<ReddifyApp> {
         // screen, dialog and snackbar appears inside the phone frame.
         builder: (context, child) => PhoneFrame(child: child!),
         // Named routes: each name maps to a function that builds a screen.
+        // `buildFindBloodPage` without brackets passes the function itself,
+        // which Flutter calls with a BuildContext when the route opens.
         // Screens open each other with Navigator.pushNamed(context, name),
         // which puts the new screen on top of a stack; pop() goes back.
         initialRoute: AppRoutes.home,
         routes: {
-          AppRoutes.home: (_) => const HomeScreen(),
+          // Home when logged out, the bottom navigation when logged in.
+          AppRoutes.home: (_) => const RootScreen(),
           AppRoutes.login: (_) => const LoginScreen(),
           AppRoutes.seekerSignup: (_) => const SeekerSignupScreen(),
           AppRoutes.donorRegistration: (_) => const DonorRegistrationScreen(),
-          // Find Blood gets its own DonorSearchProvider. It is created when
-          // the screen opens and thrown away when it closes, so the filters
-          // start fresh each visit. `..load()` (a cascade) starts loading
-          // straight after creating it.
-          AppRoutes.findBlood: (context) => ChangeNotifierProvider(
-            create: (context) => DonorSearchProvider(
-              context.read<DonorRepository>(),
-              context.read<RequestRepository>(),
-              viewerId: context.read<AuthProvider>().currentUser?.id ?? '',
-            )..load(),
-            child: const FindBloodScreen(),
-          ),
+          // The builders below (app_pages.dart) give each screen a fresh
+          // provider per visit. Find Blood, My Requests, Open Requests and
+          // the Dashboard are tabs too, and the tabs use the same builders.
+          AppRoutes.findBlood: buildFindBloodPage,
           AppRoutes.donorDetails: (_) => const DonorDetailsScreen(),
-          // Post Request and My Requests also get fresh providers per visit.
-          // They need a logged-in user; if there is none (e.g. someone
-          // typed the address in Chrome), show Login instead.
-          AppRoutes.postRequest: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => PostRequestProvider(
-                context.read<RequestRepository>(),
-                owner: user,
-              )..load(),
-              child: const PostRequestScreen(),
-            );
-          },
-          AppRoutes.myRequests: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => MyRequestsProvider(
-                context.read<RequestRepository>(),
-                userId: user.id,
-              )..load(),
-              child: const MyRequestsScreen(),
-            );
-          },
-          // The request id comes in as route arguments (a String).
-          AppRoutes.requestDetails: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            final requestId =
-                ModalRoute.of(context)!.settings.arguments as String;
-            return ChangeNotifierProvider(
-              create: (context) => RequestDetailsProvider(
-                context.read<RequestRepository>(),
-                context.read<InterestRepository>(),
-                context.read<DonorRepository>(),
-                requestId: requestId,
-                viewer: user,
-              )..load(),
-              child: const RequestDetailsScreen(),
-            );
-          },
-          AppRoutes.openRequests: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => OpenRequestsProvider(
-                context.read<RequestRepository>(),
-                context.read<DonorRepository>(),
-                viewerId: user.id,
-              )..load(),
-              child: const OpenRequestsScreen(),
-            );
-          },
-          AppRoutes.dashboard: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => DashboardProvider(
-                context.read<RequestRepository>(),
-                context.read<DonorRepository>(),
-                context.read<DonationRepository>(),
-                context.read<InterestRepository>(),
-                user: user,
-              )..load(),
-              child: const DashboardScreen(),
-            );
-          },
-          AppRoutes.donationHistory: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => DonationHistoryProvider(
-                context.read<DonationRepository>(),
-                donorId: user.id,
-              )..load(),
-              child: const DonationHistoryScreen(),
-            );
-          },
-          AppRoutes.addDonation: (context) {
-            final user = context.read<AuthProvider>().currentUser;
-            if (user == null) return const LoginScreen();
-            return ChangeNotifierProvider(
-              create: (context) => AddDonationProvider(
-                context.read<DonationRepository>(),
-                donorId: user.id,
-              ),
-              child: const AddDonationScreen(),
-            );
-          },
+          AppRoutes.postRequest: buildPostRequestPage,
+          AppRoutes.myRequests: buildMyRequestsPage,
+          AppRoutes.requestDetails: buildRequestDetailsPage,
+          AppRoutes.openRequests: buildOpenRequestsPage,
+          AppRoutes.dashboard: buildDashboardPage,
+          AppRoutes.donationHistory: buildDonationHistoryPage,
+          AppRoutes.addDonation: buildAddDonationPage,
+          // Profile and Change password read and save through the
+          // app-wide AuthProvider, so they need no provider of their own.
+          AppRoutes.profile: (_) => const ProfileScreen(),
+          AppRoutes.editProfile: buildEditProfilePage,
+          AppRoutes.settings: buildSettingsPage,
+          AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
           AppRoutes.comingSoon: (_) => const ComingSoonScreen(),
         },
       ),

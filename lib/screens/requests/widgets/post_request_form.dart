@@ -39,17 +39,17 @@ class _PostRequestFormState extends State<PostRequestForm> {
     final post = context.read<PostRequestProvider>();
     // Read these before the `await`: after it, this widget may be gone.
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
 
     final request = await post.submit(
       textFieldsValid: _formKey.currentState!.validate(),
     );
     if (request == null) return; // Errors are now on screen.
+    if (!mounted) return;
 
     messenger.showSnackBar(
       const SnackBar(content: Text('Request posted. It is now Open.')),
     );
-    leavePostRequest(navigator, widget.origin);
+    leavePostRequest(context, widget.origin);
   }
 
   @override

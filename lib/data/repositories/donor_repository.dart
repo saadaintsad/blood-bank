@@ -33,6 +33,22 @@ abstract class DonorRepository {
   /// available (Red). Switching on lets the last donation date decide
   /// between Green and Yellow. Returns the updated profile.
   Future<DonorProfile> setAvailable(String userId, {required bool available});
+
+  /// Changes where donor [userId] lives (Edit profile). An empty
+  /// [extraLocationDetails] is saved as "none". Returns the updated profile.
+  Future<DonorProfile> updateLocation(
+    String userId, {
+    required String district,
+    required String area,
+    String? extraLocationDetails,
+  });
+
+  /// Turns blood request alerts on or off for donor [userId]. It never
+  /// changes their availability: the two switches are independent.
+  Future<DonorProfile> setReceiveAlerts(
+    String userId, {
+    required bool receiveAlerts,
+  });
 }
 
 /// Thrown when saving a donor profile fails. [message] is safe to show.

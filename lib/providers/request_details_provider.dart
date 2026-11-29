@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donor_repository.dart';
 import '../data/repositories/interest_repository.dart';
 import '../data/repositories/request_repository.dart';
@@ -12,6 +10,7 @@ import '../models/user.dart';
 import '../utils/emergency_rules.dart';
 import '../utils/interest_rules.dart' as interest;
 import '../utils/request_rules.dart' as rules;
+import 'safe_change_notifier.dart';
 
 /// Who is looking at a request. It decides which parts of the screen show.
 enum RequestViewerRole {
@@ -28,7 +27,7 @@ enum RequestViewerRole {
 /// The state of the Request details screen for one request.
 ///
 /// app.dart creates a new one each time the screen opens.
-class RequestDetailsProvider extends ChangeNotifier {
+class RequestDetailsProvider extends SafeChangeNotifier {
   RequestDetailsProvider(
     this._requestRepository,
     this._interestRepository,

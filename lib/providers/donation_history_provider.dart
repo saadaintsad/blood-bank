@@ -1,12 +1,11 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donation_repository.dart';
 import '../models/donation.dart';
 import '../utils/donation_history.dart' as history;
+import 'safe_change_notifier.dart';
 
 /// The state of the Donation history screen: the donor's donations,
 /// newest first, and their total.
-class DonationHistoryProvider extends ChangeNotifier {
+class DonationHistoryProvider extends SafeChangeNotifier {
   DonationHistoryProvider(this._repository, {required this.donorId});
 
   final DonationRepository _repository;

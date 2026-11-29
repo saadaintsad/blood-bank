@@ -1,15 +1,14 @@
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/donor_repository.dart';
 import '../data/repositories/request_repository.dart';
 import '../models/blood_request.dart';
 import '../models/donor.dart';
 import '../utils/blood_compatibility.dart';
 import '../utils/open_requests_sort.dart';
+import 'safe_change_notifier.dart';
 
 /// The state of the Open Requests screen: open requests in the donor's
 /// district, the ones they can give to first.
-class OpenRequestsProvider extends ChangeNotifier {
+class OpenRequestsProvider extends SafeChangeNotifier {
   OpenRequestsProvider(
     this._requestRepository,
     this._donorRepository, {

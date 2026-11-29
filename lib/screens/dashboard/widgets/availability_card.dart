@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/enums.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
+import '../../../widgets/availability_switch_tile.dart';
 import '../../../widgets/status_chip.dart';
 
 /// The donor's status (Green / Yellow / Red) and the switch to take a
@@ -93,18 +94,8 @@ class AvailabilityCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             const Divider(),
-            // SwitchListTile: a whole row that toggles a Switch, so the
-            // tap target is the full width, not just the small switch.
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('Available to donate', style: textTheme.titleSmall),
-              subtitle: Text(
-                isSwitchedOn
-                    ? 'Turn off to take a break, e.g. during exams'
-                    : 'Off: you are set to Not available',
-                style: textTheme.bodySmall,
-              ),
-              value: isSwitchedOn,
+            AvailabilitySwitchTile(
+              isSwitchedOn: isSwitchedOn,
               onChanged: onChanged,
             ),
           ],

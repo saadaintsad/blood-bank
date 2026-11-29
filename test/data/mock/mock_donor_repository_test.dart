@@ -1,5 +1,6 @@
 import 'package:bloodbank/data/mock/mock_donor_repository.dart';
 import 'package:bloodbank/data/mock/mock_store.dart';
+import 'package:bloodbank/data/repositories/donor_repository.dart';
 import 'package:bloodbank/models/donor_search_filters.dart';
 import 'package:bloodbank/models/donor_search_result.dart';
 import 'package:bloodbank/models/enums.dart';
@@ -141,6 +142,93 @@ void main() {
         viewerId: requesterId,
       );
       expect(phone, isNull);
+    });
+  });
+
+  group('updateLocation', () {
+    test('moves the donor to the new district in search', () async {
+      await repository.updateLocation(
+        sampleDonorId,
+        district: 'Chattogram',
+        area: '  Agrabad  ',
+        extraLocationDetails: 'Near the market',
+      );
+
+      final profile = await repository.getProfile(sampleDonorId);
+      expect(profile!.district, 'Chattogram');
+      expect(profile.area, 'Agrabad'); // trimmed
+      expect(profile.extraLocationDetails, 'Near the market');
+
+      final inDhaka = await search(
+        const DonorSearchFilters(bloodGroup: 'O+', district: 'Dhaka'),
+      );
+      final inChattogram = await search(
+        const DonorSearchFilters(bloodGroup: 'O+', district: 'Chattogram'),
+      );
+      expect(names(inDhaka), isNot(contains('Sample Donor')));
+      expect(names(inChattogram), contains('Sample Donor'));
+    });
+
+    test('empty extra details are saved as none (null)', () async {
+      await repository.updateLocation(
+        sampleDonorId,
+        district: 'Dhaka',
+        area: 'Badda',
+        extraLocationDetails: 'Road 5',
+      );
+      final cleared = await repository.updateLocation(
+        sampleDonorId,
+        district: 'Dhaka',
+        area: 'Badda',
+        extraLocationDetails: '   ',
+      );
+
+      expect(cleared.extraLocationDetails, isNull);
+    });
+
+    test('keeps blood group, gender and status', () async {
+      final updated = await repository.updateLocation(
+        sampleDonorId,
+        district: 'Sylhet',
+        area: 'Zindabazar',
+      );
+
+      expect(updated.bloodGroup, 'O+');
+      expect(updated.gender, Gender.male);
+      expect(updated.status, DonorStatus.available);
+    });
+
+    test('throws for a user who is not a donor', () {
+      expect(
+        repository.updateLocation(seekerId, district: 'Dhaka', area: 'Badda'),
+        throwsA(isA<DonorException>()),
+      );
+    });
+  });
+
+  group('setReceiveAlerts', () {
+    test('turns alerts off without changing availability', () async {
+      final updated = await repository.setReceiveAlerts(
+        sampleDonorId,
+        receiveAlerts: false,
+      );
+
+      expect(updated.receiveAlerts, isFalse);
+      expect(updated.status, DonorStatus.available);
+      // Still found in search: alerts and visibility are separate.
+      final results = await search(const DonorSearchFilters(bloodGroup: 'O+'));
+      expect(names(results), contains('Sample Donor'));
+    });
+
+    test('Not available keeps alerts as they were', () async {
+      await repository.setReceiveAlerts(sampleDonorId, receiveAlerts: false);
+      final updated = await repository.setAvailable(
+        sampleDonorId,
+        available: false,
+      );
+
+      expect(updated.receiveAlerts, isFalse);
+      expect(updated.status, DonorStatus.notAvailable);
     });
   });
 }

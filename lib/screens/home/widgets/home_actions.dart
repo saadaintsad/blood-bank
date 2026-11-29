@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/auth_provider.dart';
+import '../../../providers/main_tab_provider.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/app_routes.dart';
 import '../../../utils/navigation.dart';
@@ -38,7 +39,7 @@ class HomeActions extends StatelessWidget {
           // Logged-out users sign up first (just name, number, password),
           // then continue to Find Blood.
           onPressed: isLoggedIn
-              ? () => Navigator.pushNamed(context, AppRoutes.findBlood)
+              ? () => showTab(context, AppTab.findBlood)
               : () => Navigator.pushNamed(
                   context,
                   AppRoutes.seekerSignup,

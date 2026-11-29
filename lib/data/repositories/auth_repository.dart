@@ -18,9 +18,21 @@ abstract class AuthRepository {
     required String phone,
     required String password,
   });
+
+  /// Changes the name of account [userId] and returns the updated user.
+  /// Throws [AuthException] if the account doesn't exist.
+  Future<AppUser> updateName(String userId, {required String name});
+
+  /// Changes the password of the account with this [phone]. Throws
+  /// [AuthException] when [currentPassword] is wrong.
+  Future<void> changePassword({
+    required String phone,
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
-/// Thrown when logging in or signing up fails. [message] is safe to show
+/// Thrown when an account action (log in, sign up, edits) fails. [message] is safe to show
 /// to the user.
 class AuthException implements Exception {
   const AuthException(this.message);

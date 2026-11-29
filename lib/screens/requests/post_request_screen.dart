@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/main_tab_provider.dart';
 import '../../providers/post_request_provider.dart';
 import '../../theme/spacing.dart';
-import '../../utils/app_routes.dart';
 import '../../utils/navigation.dart';
 import '../../utils/request_rules.dart';
 import '../../widgets/app_button.dart';
@@ -72,7 +72,7 @@ class _LimitReachedPanel extends StatelessWidget {
           if (origin == PostRequestOrigin.myRequests) {
             Navigator.pop(context);
           } else {
-            Navigator.pushReplacementNamed(context, AppRoutes.myRequests);
+            showTab(context, AppTab.requests);
           }
         },
       ),

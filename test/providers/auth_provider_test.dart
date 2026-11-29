@@ -220,4 +220,73 @@ void main() {
       expect(auth.donorStatus, DonorStatus.notAvailable);
     });
   });
+
+  group('updateProfile', () {
+    test('a seeker changes only their name', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000001', password: samplePassword);
+
+      final success = await auth.updateProfile(name: 'New Name');
+
+      expect(success, isTrue);
+      expect(auth.currentUser!.name, 'New Name');
+      expect(auth.donorProfile, isNull);
+    });
+
+    test('a donor changes name and location together', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000002', password: samplePassword);
+
+      final success = await auth.updateProfile(
+        name: 'Sample Donor Two',
+        district: 'Dhaka',
+        area: 'Mirpur',
+        extraLocationDetails: 'Block C',
+      );
+
+      expect(success, isTrue);
+      expect(auth.currentUser!.name, 'Sample Donor Two');
+      expect(auth.currentUser!.isDonor, isTrue);
+      expect(auth.donorProfile!.area, 'Mirpur');
+      expect(auth.donorProfile!.extraLocationDetails, 'Block C');
+      expect(auth.donorProfile!.bloodGroup, 'O+'); // Locked, unchanged.
+    });
+  });
+
+  group('changePassword', () {
+    test('a wrong current password gives a message', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000001', password: samplePassword);
+
+      final success = await auth.changePassword(
+        currentPassword: 'wrong-pass1',
+        newPassword: 'newpass123',
+      );
+
+      expect(success, isFalse);
+      expect(auth.errorMessage, 'Current password is wrong.');
+      expect(auth.isLoading, isFalse);
+    });
+
+    test('the new password works after logging out', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000001', password: samplePassword);
+
+      final success = await auth.changePassword(
+        currentPassword: samplePassword,
+        newPassword: 'newpass123',
+      );
+      auth.logOut();
+
+      expect(success, isTrue);
+      expect(
+        await auth.logIn(phone: '01700000001', password: samplePassword),
+        isFalse,
+      );
+      expect(
+        await auth.logIn(phone: '01700000001', password: 'newpass123'),
+        isTrue,
+      );
+    });
+  });
 }

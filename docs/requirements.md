@@ -72,7 +72,7 @@ Donor registration asks for the fields below; existing users skip name, number a
 | Receive alerts ON/OFF | Yes, default ON | No |
 | Consent | Yes, required to finish | — |
 
-**Consent text:** "Your name, blood group, area and availability will be visible to Reddify users. Your phone number will be visible to users with an active blood request while you are Green or Yellow."
+**Consent text:** "Your name, blood group, area and availability will be visible to Reddify users. Your phone number will be visible to users with an active blood request while you are available or waiting to donate again." ("Available or waiting to donate again" means Green or Yellow; the app never shows the colour names as words. Agreed 30 Nov 2026.)
 
 - The 18–60 age range is stored as a setting in Supabase. Confirm it with a Bangladeshi source.
 - Users outside the range can still use the app as seekers.
@@ -92,7 +92,7 @@ Each donor has one of three statuses, and the newest donation date sets when Yel
 - **Yellow to Green:** automatic when the waiting period ends.
 - **Red:** set and cleared manually by the donor.
 - **Starting status:** Yellow if the last donation date at registration is within the waiting period, otherwise Green.
-- **Recording a donation:** donors can add one manually with date (required, not in the future), hospital or place (optional) and a note (optional). A "Yes" in the "I'm Interested" flow also records one.
+- **Recording a donation:** donors can add one manually with date (required, not in the future), hospital or place (optional) and a note (optional, up to 200 characters). A "Yes" in the "I'm Interested" flow also records one.
 - **History:** every entry counts toward total donations and appears in the donation history.
 
 ## Location
@@ -146,6 +146,7 @@ Requests go live immediately with no approval step, and only the poster can clos
 - **Status:** Open → Fulfilled, or Open → Cancelled.
 - **Auto-expiry:** a request closes itself 48 hours after its required date.
 - **Limits:** at most 3 open requests per user; the required date cannot be in the past. Enforce both in the database, not only in the app.
+- **Form limits (agreed 30 Nov 2026):** 1–10 units; required date from today to 30 days ahead; notes up to 200 characters.
 - **Seeker's contact phone:** visible only to donors opening the request, from a notification or from the app.
 - **My Requests:** each user's own requests with status and Fulfilled/Cancel actions.
 - **Open Requests:** donors see open requests in their district, with requests their blood group is compatible with shown first.
@@ -198,3 +199,4 @@ These are not in version 1:
 
 - Requirements 01–07 were not available. Check them against this list and keep the later decision wherever they conflict.
 - Confirm the 84/112-day gaps and the 18–60 age range with a Bangladeshi source or your faculty.
+- **GPS and distance ranges are not in the frontend yet** (agreed 30 Nov 2026). The optional location permission at registration and the "2–5 km" range on donor cards come with the Supabase distance function in the backend phase.

@@ -139,6 +139,7 @@ class _PostRequestFormState extends State<PostRequestForm> {
                   ),
                   initialDate: post.today,
                   helpText: 'When is the blood needed?',
+                  semanticLabel: 'Required date',
                   hasError: showErrors && post.requiredDateErrorText != null,
                 ),
               ),

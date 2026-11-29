@@ -20,6 +20,7 @@ class DateField extends StatelessWidget {
     this.initialDate,
     this.hint = 'Pick a date',
     this.helpText,
+    this.semanticLabel,
     this.startWithYear = false,
     this.enabled = true,
     this.hasError = false,
@@ -40,6 +41,10 @@ class DateField extends StatelessWidget {
 
   /// Title at the top of the picker, e.g. "Date of birth".
   final String? helpText;
+
+  /// What screen readers call this field, e.g. "Required date". Defaults
+  /// to [helpText].
+  final String? semanticLabel;
 
   /// Opens on the year grid first. Handy for birthdays, which are years
   /// away from today.
@@ -72,26 +77,37 @@ class DateField extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final text = value == null ? hint : formatDate(value!);
 
-    return InkWell(
+    // Semantics: screen readers hear "Date of birth, 12 Mar 2001, button"
+    // instead of only the date text. excludeSemantics replaces what the
+    // InkWell and Text would say, so it is said once.
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel ?? helpText,
+      value: text,
       onTap: enabled ? () => _pick(context) : null,
-      borderRadius: BorderRadius.circular(AppRadius.field),
-      // InputDecorator draws the same box, icon and borders as a
-      // TextField, but around any child we like.
-      child: InputDecorator(
-        isEmpty: false,
-        decoration: InputDecoration(
-          enabled: enabled,
-          prefixIcon: const Icon(Icons.calendar_today_outlined),
-          // An empty error widget turns the border red without adding a
-          // second message under LabelledField's one.
-          error: hasError ? const SizedBox.shrink() : null,
-        ),
-        child: Text(
-          text,
-          style: textTheme.bodyLarge?.copyWith(
-            color: value == null || !enabled
-                ? AppColors.inkMuted
-                : AppColors.ink,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: enabled ? () => _pick(context) : null,
+        borderRadius: BorderRadius.circular(AppRadius.field),
+        // InputDecorator draws the same box, icon and borders as a
+        // TextField, but around any child we like.
+        child: InputDecorator(
+          isEmpty: false,
+          decoration: InputDecoration(
+            enabled: enabled,
+            prefixIcon: const Icon(Icons.calendar_today_outlined),
+            // An empty error widget turns the border red without adding a
+            // second message under LabelledField's one.
+            error: hasError ? const SizedBox.shrink() : null,
+          ),
+          child: Text(
+            text,
+            style: textTheme.bodyLarge?.copyWith(
+              color: value == null || !enabled
+                  ? AppColors.inkMuted
+                  : AppColors.ink,
+            ),
           ),
         ),
       ),

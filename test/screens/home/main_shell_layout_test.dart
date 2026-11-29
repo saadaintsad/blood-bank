@@ -121,10 +121,10 @@ void main() {
       await tapTab(tester, 'Requests');
 
       expect(find.text('My Requests'), findsOneWidget);
-      expect(find.text('Open in Dhaka'), findsOneWidget);
+      expect(find.text('Open Requests'), findsOneWidget);
       await capture(tester, 'shell_requests_mine_$label');
 
-      await tester.tap(find.text('Open in Dhaka'));
+      await tester.tap(find.text('Open Requests'));
       await tester.pumpAndSettle();
       expect(find.text('Requests in Dhaka'), findsOneWidget);
       await capture(tester, 'shell_requests_open_$label');

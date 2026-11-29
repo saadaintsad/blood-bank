@@ -25,7 +25,8 @@ class AppTheme {
       surface: AppColors.surface,
       onSurface: AppColors.ink,
       onSurfaceVariant: AppColors.inkMuted,
-      outline: AppColors.border,
+      // outline: edges of controls (e.g. the units stepper's - and + buttons).
+      outline: AppColors.fieldBorder,
       outlineVariant: AppColors.border,
       error: AppColors.error,
     );
@@ -130,7 +131,7 @@ class AppTheme {
           foregroundColor: AppColors.ink,
           selectedBackgroundColor: AppColors.primarySoft,
           selectedForegroundColor: AppColors.primaryDark,
-          side: const BorderSide(color: AppColors.border),
+          side: const BorderSide(color: AppColors.fieldBorder),
           minimumSize: const Size(0, AppSizes.minTouchTarget),
           textStyle: textTheme.labelLarge,
         ),
@@ -208,8 +209,11 @@ class AppTheme {
       prefixIconColor: AppColors.inkMuted,
       suffixIconColor: AppColors.inkMuted,
       errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.error),
-      border: border(AppColors.border),
-      enabledBorder: border(AppColors.border),
+      border: border(AppColors.fieldBorder),
+      enabledBorder: border(AppColors.fieldBorder),
+      // A disabled field (e.g. Area before a district is chosen) keeps
+      // the light hairline, so it looks switched off.
+      disabledBorder: border(AppColors.border),
       focusedBorder: border(AppColors.primary, width: 2),
       errorBorder: border(AppColors.error),
       focusedErrorBorder: border(AppColors.error, width: 2),

@@ -80,34 +80,40 @@ class _ReddifyAppState extends State<ReddifyApp> {
         // `builder` wraps whatever page is showing (the Navigator), so every
         // screen, dialog and snackbar appears inside the phone frame.
         builder: (context, child) => PhoneFrame(child: child!),
-        // Named routes: each name maps to a function that builds a screen.
-        // `buildPostRequestPage` without brackets passes the function itself,
-        // which Flutter calls with a BuildContext when the route opens.
-        // Screens open each other with Navigator.pushNamed(context, name),
-        // which puts the new screen on top of a stack; pop() goes back.
+        // Named routes (the table is appRoutes, below). Screens open each
+        // other with Navigator.pushNamed(context, name), which puts the new
+        // screen on top of a stack; pop() goes back.
         initialRoute: AppRoutes.home,
-        routes: {
-          // Home when logged out, the bottom navigation when logged in.
-          AppRoutes.home: (_) => const RootScreen(),
-          AppRoutes.login: (_) => const LoginScreen(),
-          AppRoutes.seekerSignup: (_) => const SeekerSignupScreen(),
-          AppRoutes.donorRegistration: (_) => const DonorRegistrationScreen(),
-          // The builders below (app_pages.dart) give each screen a fresh
-          // provider per visit. Find Blood, Requests and the Dashboard are
-          // tabs of MainShell, not routes: open them with showTab.
-          AppRoutes.donorDetails: (_) => const DonorDetailsScreen(),
-          AppRoutes.postRequest: buildPostRequestPage,
-          AppRoutes.requestDetails: buildRequestDetailsPage,
-          AppRoutes.donationHistory: buildDonationHistoryPage,
-          AppRoutes.addDonation: buildAddDonationPage,
-          // Profile and Change password read and save through the
-          // app-wide AuthProvider, so they need no provider of their own.
-          AppRoutes.profile: (_) => const ProfileScreen(),
-          AppRoutes.editProfile: buildEditProfilePage,
-          AppRoutes.settings: buildSettingsPage,
-          AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
-        },
+        routes: appRoutes,
       ),
     );
   }
 }
+
+/// Every named route: each name maps to a function that builds a screen.
+/// `buildPostRequestPage` without brackets passes the function itself,
+/// which Flutter calls with a BuildContext when the route opens.
+///
+/// A top-level value (not inside ReddifyApp) so tests can build an app
+/// with the same routes around their own mock repositories.
+final Map<String, WidgetBuilder> appRoutes = {
+  // Home when logged out, the bottom navigation when logged in.
+  AppRoutes.home: (_) => const RootScreen(),
+  AppRoutes.login: (_) => const LoginScreen(),
+  AppRoutes.seekerSignup: (_) => const SeekerSignupScreen(),
+  AppRoutes.donorRegistration: (_) => const DonorRegistrationScreen(),
+  // The builders below (app_pages.dart) give each screen a fresh
+  // provider per visit. Find Blood, Requests and the Dashboard are
+  // tabs of MainShell, not routes: open them with showTab.
+  AppRoutes.donorDetails: (_) => const DonorDetailsScreen(),
+  AppRoutes.postRequest: buildPostRequestPage,
+  AppRoutes.requestDetails: buildRequestDetailsPage,
+  AppRoutes.donationHistory: buildDonationHistoryPage,
+  AppRoutes.addDonation: buildAddDonationPage,
+  // Profile and Change password read and save through the
+  // app-wide AuthProvider, so they need no provider of their own.
+  AppRoutes.profile: (_) => const ProfileScreen(),
+  AppRoutes.editProfile: buildEditProfilePage,
+  AppRoutes.settings: buildSettingsPage,
+  AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
+};

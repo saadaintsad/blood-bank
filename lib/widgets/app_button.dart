@@ -91,11 +91,18 @@ class _ButtonContent extends StatelessWidget {
       );
     }
 
-    if (icon == null) return Text(label);
+    // textAlign + Flexible: a long label (or a large system font size)
+    // wraps onto a second line instead of overflowing the button.
+    final text = Text(label, textAlign: TextAlign.center);
+    if (icon == null) return text;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [Icon(icon, size: 20), const SizedBox(width: 8), Text(label)],
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 8),
+        Flexible(child: text),
+      ],
     );
   }
 }

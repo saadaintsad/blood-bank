@@ -49,6 +49,23 @@ void main() {
     return provider;
   }
 
+  group('loading', () {
+    test('an unknown id is "not found", not a load error', () async {
+      final provider = await loadFor(seeker, requestId: 'request-404');
+
+      expect(provider.request, isNull);
+      expect(provider.isNotFound, isTrue);
+      expect(provider.errorMessage, 'This request could not be found.');
+    });
+
+    test('a request that exists is not "not found"', () async {
+      final provider = await loadFor(seeker);
+
+      expect(provider.isNotFound, isFalse);
+      expect(provider.request, isNotNull);
+    });
+  });
+
   group('seeker view', () {
     test('the owner sees the interested donors', () async {
       final provider = await loadFor(requester);

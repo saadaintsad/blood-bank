@@ -75,7 +75,7 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 - Don't add packages without asking. Currently in use: google_fonts, provider, url_launcher (Call / SMS).
 
 ## Conventions already in the code
-- `utils/constants.dart` holds app strings (`AppStrings`), placeholder footer contact details (`AppContact`), `bloodGroups` and `bangladeshDistricts`. Spacing, radius and sizes live in `theme/spacing.dart`.
+- `utils/constants.dart` holds app strings (`AppStrings`), `bloodGroups` and `bangladeshDistricts`. Spacing, radius and sizes live in `theme/spacing.dart`.
 - Phone numbers: users may type `01…`, `+8801…` or `8801…`; `normalizeBangladeshiPhone()` (`utils/phone_number.dart`) turns them into the stored `01XXXXXXXXX`. Always normalize before saving or sending.
 - Fixed screen copy (not data) may live next to its screen, e.g. `screens/home/home_content.dart`. Anything that will come from Supabase goes through `data/repositories/`.
 - Mock login starts with the sample accounts in `data/mock/sample_users.dart` (`01700000001` Sample Seeker, `01700000002` Sample Donor, `01700000003` Sample Requester with an open B+ Dhaka request; password `demo1234`). Find Blood shows donors' phone numbers only to users with an open request. 15 sample donors live in `data/mock/sample_donors.dart`; their dates count back from `MockStore.today`. Accounts created in the app also work until the page reloads.
@@ -85,7 +85,7 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 - `request-3` (fulfilled, owned by sample donor Karim) has an unanswered "Did you donate?" from Sample Donor that is already past its 24 h wait, so Sample Donor's Dashboard shows the question but they can still respond to `request-1`. Each sample donor's `lastDonationDate` is seeded as a `registration` entry in their donation history.
 - "Did you donate?" rules live in `utils/donate_question_rules.dart`. While a question is due and less than 24 h old, the donor is hidden from Find Blood and can't tap I'm Interested (`blockingResponseOf`). Yes and Add donation both go through `MockStore.recordDonation`, which keeps Red if the donor set it.
 - `AppUser.isDonor` decides donor-only UI (Sample Donor is a donor, Sample Seeker is not).
-- Navigation: `AppRoutes.home` is `RootScreen`: logged out it shows Home; logged in it shows `MainShell`, with bottom tabs Home · Find Blood · Requests · Dashboard. Requests shows My Requests, and donors also get a "My requests | Open in <district>" TabBar. Switch tabs with `showTab(context, AppTab…)` (`utils/navigation.dart`, `MainTabProvider`), never by pushing those routes. Each tab is rebuilt fresh on every select. Profile and Settings (Change password, Log out) are opened from the Dashboard's profile card and its gear icon.
+- Navigation: `AppRoutes.home` is `RootScreen`: logged out it shows Home; logged in it shows `MainShell`, with bottom tabs Home · Find Blood · Requests · Dashboard. Requests shows My Requests, and donors also get a "My Requests | Open Requests" TabBar (Open Requests lists their district). Switch tabs with `showTab(context, AppTab…)` (`utils/navigation.dart`, `MainTabProvider`), never by pushing those routes. Each tab is rebuilt fresh on every select. Profile and Settings (Change password, Log out) are opened from the Dashboard's profile card and its gear icon.
 - Providers made per screen or per tab live in `lib/app_pages.dart` and extend `SafeChangeNotifier`, so late loads after a tab switch don't crash.
 
 ## Next tasks (agreed, not started)

@@ -48,6 +48,7 @@ const List<InfoItem> trustPoints = [
     icon: Icons.toggle_on_outlined,
     title: 'Honest availability',
     description:
-        'Donors switch themselves on or off, so you only see who can give now.',
+        'Donors set their own availability, so you see who can give now '
+        'and who can give soon.',
   ),
 ];

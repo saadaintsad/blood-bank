@@ -126,13 +126,21 @@ class RequestDetailsProvider extends SafeChangeNotifier {
       _myResponse == null &&
       interestBlockReason == null;
 
+  bool _isNotFound = false;
+
+  /// True when no request has this id (e.g. a stale link). Trying again
+  /// won't help, so the screen offers Back instead of Try again.
+  bool get isNotFound => _isNotFound;
+
   Future<void> load() async {
     _isLoading = true;
     _errorMessage = null;
+    _isNotFound = false;
     notifyListeners();
     try {
       _request = await _requestRepository.getRequest(requestId);
       if (_request == null) {
+        _isNotFound = true;
         _errorMessage = 'This request could not be found.';
         return; // `finally` still runs.
       }

@@ -71,7 +71,7 @@ class _BloodGroupTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderColor = isSelected
         ? AppColors.primary
-        : (hasError ? AppColors.error : AppColors.border);
+        : (hasError ? AppColors.error : AppColors.fieldBorder);
     final radius = BorderRadius.circular(AppRadius.field);
 
     // Semantics tells screen readers this is a selectable button and

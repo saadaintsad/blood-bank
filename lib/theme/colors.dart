@@ -41,8 +41,14 @@ class AppColors {
   /// Cards, text fields and sheets sit on this slightly lighter surface.
   static const Color surface = Color(0xFFFFFDF9);
 
-  /// Hairline borders and dividers.
+  /// Hairline borders and dividers (cards, lists).
   static const Color border = Color(0xFFE5DED5);
+
+  /// The edge of things you fill in or tap to choose: text fields, date
+  /// fields, blood group tiles, segmented buttons. Darker than [border]
+  /// so the box is easy to see (at least 3 : 1, the WCAG rule for
+  /// controls).
+  static const Color fieldBorder = Color(0xFF8A8076);
 
   // ---------------------------------------------------------------------------
   // Text ("ink")

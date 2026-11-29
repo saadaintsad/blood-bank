@@ -53,7 +53,7 @@ class HomeHero extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               Text(
                 'Find voluntary donors near you by blood group and '
-                'district, and reach them in one call.',
+                'district, and reach them directly.',
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.primarySoft,
                 ),

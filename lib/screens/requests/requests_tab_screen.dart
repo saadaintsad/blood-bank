@@ -9,8 +9,8 @@ import 'widgets/open_requests_list.dart';
 /// The Requests tab of the bottom navigation.
 ///
 /// Everyone sees My Requests. Donors also get two tabs under the app bar,
-/// "My Requests" and "Open in [district]", to switch between their
-/// own requests and Open Requests near them.
+/// "My Requests" and "Open Requests", to switch between their own
+/// requests and open requests in their district.
 ///
 /// Layout only. app_pages.dart creates MyRequestsProvider (and for donors
 /// OpenRequestsProvider) above this screen.
@@ -35,7 +35,6 @@ class RequestsTabScreen extends StatelessWidget {
       );
     }
 
-    final district = auth.donorProfile?.district;
     final startOnOpen =
         context.read<MainTabProvider>().requestsView == RequestsView.open;
 
@@ -49,12 +48,12 @@ class RequestsTabScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Requests'),
           actions: [postButton],
-          bottom: TabBar(
+          // Short labels, so long district names never overflow the tab;
+          // the Open list's own header names the district.
+          bottom: const TabBar(
             tabs: [
-              const Tab(text: 'My Requests'),
-              Tab(
-                text: district == null ? 'Open near you' : 'Open in $district',
-              ),
+              Tab(text: 'My Requests'),
+              Tab(text: 'Open Requests'),
             ],
           ),
         ),

@@ -1,4 +1,4 @@
-/// App-wide constant values: names, contact details and fixed lists.
+/// App-wide constant values: names and fixed lists.
 ///
 /// Spacing, corner radius and sizes are design values, so they live in
 /// theme/spacing.dart instead.
@@ -10,17 +10,6 @@ class AppStrings {
 
   static const String appName = 'Reddify';
   static const String tagline = 'Every drop finds its way.';
-}
-
-/// Contact details shown in the footer.
-///
-/// PLACEHOLDERS: these are not real yet. Replace them before release.
-class AppContact {
-  AppContact._();
-
-  static const String phone = '+880 1700-000000';
-  static const String email = 'hello@reddify.app';
-  static const String location = 'Dhaka, Bangladesh';
 }
 
 /// The eight ABO/Rh blood groups.

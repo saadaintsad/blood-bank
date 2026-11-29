@@ -124,24 +124,25 @@ class RequestCard extends StatelessWidget {
     );
   }
 
-  /// Mark Fulfilled (outlined) gets most of the width; Cancel is a quieter
-  /// text button so the two never crowd each other on a 360 dp screen.
+  /// Mark Fulfilled (outlined, full width) with Cancel request as a
+  /// quieter text button under it. Stacked, so neither label is squeezed
+  /// on a 360 dp screen or with a large font size. Same labels as on
+  /// Request details.
   Widget _buildActions() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: AppButton(
-            label: 'Mark Fulfilled',
-            icon: Icons.check,
-            variant: AppButtonVariant.outlined,
-            isLoading: isBusy,
-            onPressed: onMarkFulfilled,
-          ),
+        AppButton(
+          label: 'Mark Fulfilled',
+          icon: Icons.check,
+          variant: AppButtonVariant.outlined,
+          isLoading: isBusy,
+          onPressed: onMarkFulfilled,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: isBusy ? null : onCancel,
-          child: const Text('Cancel'),
+          child: const Text('Cancel request'),
         ),
       ],
     );

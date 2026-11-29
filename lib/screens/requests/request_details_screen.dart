@@ -50,10 +50,24 @@ class RequestDetailsScreen extends StatelessWidget {
     }
 
     final request = provider.request;
+    if (provider.isNotFound) {
+      return [
+        MessagePanel(
+          icon: Icons.search_off,
+          title: provider.errorMessage!,
+          message: 'It may have been removed, or the link is wrong.',
+          action: AppButton(
+            label: 'Back',
+            variant: AppButtonVariant.outlined,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ];
+    }
     if (request == null) {
       return [
         ErrorPanel(
-          message: provider.errorMessage ?? 'This request could not be found.',
+          message: provider.errorMessage ?? "Couldn't load this request.",
           onRetry: provider.load,
         ),
       ];

@@ -1,7 +1,11 @@
 import '../../models/blood_request.dart';
+import '../../models/donation.dart';
 import '../../models/donor.dart';
 import '../../models/donor_response.dart';
+import '../../models/enums.dart';
 import '../../models/user.dart';
+import '../../utils/donation_history.dart';
+import '../../utils/eligibility.dart';
 import '../../utils/request_rules.dart';
 import 'sample_donors.dart';
 import 'sample_requests.dart';
@@ -34,6 +38,7 @@ class MockStore {
     ];
     for (final profile in profiles) {
       donorProfilesByUserId[profile.userId] = profile;
+      addRegistrationDonation(profile);
     }
     for (final request in sampleRequests(this.today)) {
       requestsById[request.id] = request;
@@ -77,9 +82,13 @@ class MockStore {
   /// never sent one are missing from the map.
   final Map<String, DateTime> lastEmergencyAlertByUserId = {};
 
+  /// Every donor's donation history, looked up by donation id.
+  final Map<String, Donation> donationsById = {};
+
   int _nextUserNumber = sampleUsers.length + 1;
   int _nextRequestNumber = 100;
   int _nextResponseNumber = 100;
+  int _nextDonationNumber = 1;
 
   /// A new unique id, like 'user-4'.
   String createUserId() => 'user-${_nextUserNumber++}';
@@ -89,6 +98,52 @@ class MockStore {
 
   /// A new unique response id, like 'response-100'.
   String createResponseId() => 'response-${_nextResponseNumber++}';
+
+  /// A new unique donation id, like 'donation-1'.
+  String createDonationId() => 'donation-${_nextDonationNumber++}';
+
+  /// Adds the last donation date from registration as the first entry in
+  /// the donor's history. Does nothing for "Never donated".
+  void addRegistrationDonation(DonorProfile profile) {
+    final date = profile.lastDonationDate;
+    if (date == null) return;
+    final donation = Donation(
+      id: createDonationId(),
+      donorId: profile.userId,
+      date: dateOnly(date),
+      source: DonationSource.registration,
+    );
+    donationsById[donation.id] = donation;
+  }
+
+  /// Saves a new donation and updates the donor's profile to match (last
+  /// donation date and Yellow, see profileAfterDonation). Add donation
+  /// and the "Yes" to "Did you donate?" both use this, so the history and
+  /// the status never disagree. The caller checks the rules first.
+  Donation recordDonation({
+    required String donorId,
+    required DateTime date,
+    required DonationSource source,
+    String? place,
+    String? note,
+    String? requestId,
+  }) {
+    final donation = Donation(
+      id: createDonationId(),
+      donorId: donorId,
+      date: dateOnly(date),
+      source: source,
+      place: place,
+      note: note,
+      requestId: requestId,
+    );
+    donationsById[donation.id] = donation;
+    final profile = donorProfilesByUserId[donorId];
+    if (profile != null) {
+      donorProfilesByUserId[donorId] = profileAfterDonation(profile, date, now);
+    }
+    return donation;
+  }
 
   /// The account with this [id], or null. Accounts are stored by phone,
   /// so this looks through them all; fine for a few dozen sample users.

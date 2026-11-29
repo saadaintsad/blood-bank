@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
-import 'hero_donor_card.dart';
 
 /// The top section of the Home screen.
 ///
@@ -10,7 +9,11 @@ import 'hero_donor_card.dart';
 /// card illustration sits across the bottom edge of the band, and the
 /// [actions] sit below it.
 class HomeHero extends StatelessWidget {
-  const HomeHero({super.key, required this.actions});
+  const HomeHero({super.key, required this.card, required this.actions});
+
+  /// The donor card across the band's bottom edge. The screen passes it
+  /// in, because which card shows depends on who is logged in.
+  final Widget card;
 
   /// The buttons shown under the card. The screen passes them in, because
   /// which buttons appear depends on login state, and the hero should only
@@ -82,7 +85,7 @@ class HomeHero extends StatelessWidget {
               stops: [0, _bandShare, _bandShare, 1],
             ),
           ),
-          child: const HeroDonorCard(),
+          child: card,
         ),
 
         // 3. The main actions.

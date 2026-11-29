@@ -173,4 +173,51 @@ void main() {
     expect(success, isFalse);
     expect(auth.errorMessage, 'You are already registered as a donor.');
   });
+
+  group('own donor profile (Home hero card)', () {
+    test("loaded at login for donors, with today's status", () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000002', password: samplePassword);
+
+      expect(auth.donorProfile?.bloodGroup, 'O+');
+      expect(auth.donorStatus, DonorStatus.available);
+    });
+
+    test('none for seekers, and cleared at logout', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000001', password: samplePassword);
+      expect(auth.donorProfile, isNull);
+      expect(auth.donorStatus, isNull);
+
+      await auth.logIn(phone: '01700000002', password: samplePassword);
+      auth.logOut();
+      expect(auth.donorProfile, isNull);
+    });
+
+    test('set straight away by registering as a donor', () async {
+      final auth = createProvider();
+      await auth.logIn(phone: '01700000001', password: samplePassword);
+
+      await auth.registerDonor(profileFor('user-1'));
+
+      expect(auth.donorProfile?.bloodGroup, 'A-');
+    });
+
+    test('refreshDonorProfile picks up changes made elsewhere', () async {
+      final store = MockStore();
+      final donors = MockDonorRepository(store, delay: Duration.zero);
+      final auth = AuthProvider(
+        MockAuthRepository(store, delay: Duration.zero),
+        donors,
+      );
+      await auth.logIn(phone: '01700000002', password: samplePassword);
+
+      // As if switched to Not available on the Dashboard.
+      await donors.setAvailable('user-2', available: false);
+      expect(auth.donorStatus, DonorStatus.available); // Not reloaded yet.
+
+      await auth.refreshDonorProfile();
+      expect(auth.donorStatus, DonorStatus.notAvailable);
+    });
+  });
 }

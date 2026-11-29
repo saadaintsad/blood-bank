@@ -1,5 +1,9 @@
+import '../../models/donate_question.dart';
 import '../../models/donor_response.dart';
+import '../../models/enums.dart';
 import '../../models/interested_donor.dart';
+import '../../utils/donate_question_rules.dart';
+import '../../utils/donation_history.dart';
 import '../../utils/interest_rules.dart';
 import '../../utils/request_rules.dart';
 import '../repositories/interest_repository.dart';
@@ -45,7 +49,7 @@ class MockInterestRepository implements InterestRepository {
     final reason = interestBlockReason(
       profile: profile,
       patientGroup: request.bloodGroup,
-      activeResponse: activeResponseOf(
+      activeResponse: blockingResponseOf(
         _store.responsesById.values,
         donorId,
         now,
@@ -68,7 +72,7 @@ class MockInterestRepository implements InterestRepository {
   @override
   Future<DonorResponse?> getActiveResponse(String donorId) async {
     await Future.delayed(delay);
-    return activeResponseOf(_store.responsesById.values, donorId, _store.now);
+    return blockingResponseOf(_store.responsesById.values, donorId, _store.now);
   }
 
   @override
@@ -114,6 +118,69 @@ class MockInterestRepository implements InterestRepository {
       );
     }
     return donors;
+  }
+
+  @override
+  Future<List<DonateQuestion>> getDonateQuestions(String donorId) async {
+    await Future.delayed(delay);
+    final now = _store.now;
+    final responses =
+        _store.responsesById.values
+            .where(
+              (response) =>
+                  response.donorId == donorId && isQuestionDue(response, now),
+            )
+            .toList()
+          ..sort((a, b) => a.askDonatedAt.compareTo(b.askDonatedAt));
+
+    final questions = <DonateQuestion>[];
+    for (final response in responses) {
+      final request = _store.requestsById[response.requestId];
+      if (request == null) continue;
+      questions.add(DonateQuestion(response: response, request: request));
+    }
+    return questions;
+  }
+
+  @override
+  Future<void> answerDonateQuestion(
+    String responseId, {
+    required String donorId,
+    required bool donated,
+    DateTime? donationDate,
+  }) async {
+    await Future.delayed(delay);
+    final now = _store.now;
+
+    final response = _store.responsesById[responseId];
+    if (response == null || response.donorId != donorId) {
+      throw const InterestException('This question was not found.');
+    }
+    if (response.isAnswered) {
+      throw const InterestException('You have already answered this.');
+    }
+    if (!isQuestionDue(response, now)) {
+      throw const InterestException("This question isn't open yet.");
+    }
+    if (donated) {
+      final dateError = donationDateError(donationDate, now);
+      if (dateError != null) throw InterestException(dateError);
+      _store.recordDonation(
+        donorId: donorId,
+        date: donationDate!,
+        source: DonationSource.interest,
+        // The request's hospital, so the history shows where.
+        place: _store.requestsById[response.requestId]?.hospital,
+        requestId: response.requestId,
+      );
+    }
+    // No: nothing else changes. Tapping I'm Interested never changed the
+    // saved status, so the donor simply keeps the one they had (or the
+    // one they set themselves meanwhile).
+    _store.responsesById[responseId] = response.copyWith(
+      answeredAt: now,
+      donated: donated,
+    );
   }
 
   /// [donorId]'s response to [requestId], or null.

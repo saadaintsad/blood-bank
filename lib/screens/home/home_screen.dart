@@ -13,6 +13,7 @@ import '../../widgets/step_card.dart';
 import '../../widgets/trust_point.dart';
 import 'home_content.dart';
 import 'widgets/home_actions.dart';
+import 'widgets/home_donor_card.dart';
 
 /// The Home screen. Anyone can see it, logged in or not.
 ///
@@ -30,22 +31,18 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const AppLogo(onDark: true),
         actions: [
-          // Temporary: Open Requests (donors only) lives here until the
-          // Dashboard exists.
-          if (user?.isDonor ?? false)
-            IconButton(
-              icon: const Icon(Icons.volunteer_activism_outlined),
-              tooltip: 'Open Requests',
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRoutes.openRequests),
-            ),
-          // Temporary: My Requests lives here until the Dashboard exists.
+          // My Requests and Open Requests now live on the Dashboard.
           if (isLoggedIn)
             IconButton(
-              icon: const Icon(Icons.assignment_outlined),
-              tooltip: 'My Requests',
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRoutes.myRequests),
+              icon: const Icon(Icons.space_dashboard_outlined),
+              tooltip: 'Dashboard',
+              onPressed: () async {
+                final auth = context.read<AuthProvider>();
+                await Navigator.pushNamed(context, AppRoutes.dashboard);
+                // The Dashboard may have changed the donor's status or
+                // donations, which the hero card shows.
+                await auth.refreshDonorProfile();
+              },
             ),
           // Temporary: log out lives here until the Profile screen exists.
           if (isLoggedIn)
@@ -62,7 +59,7 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const HomeHero(actions: HomeActions()),
+            const HomeHero(card: HomeDonorCard(), actions: HomeActions()),
             _buildHowItWorks(),
             const SizedBox(height: AppSpacing.lg),
             _buildWhyReddify(),

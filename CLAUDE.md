@@ -82,10 +82,11 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 - Sample requests and responses live in `data/mock/sample_requests.dart`. `request-1` (Sample Requester, B+, Dhaka, needed tomorrow) already has Nusrat and Mitu as interested donors, tapped 5 h and 4 h before `MockStore.now`, so their 3-hour windows are over and they still show in Find Blood. `request-2` (owned by sample donor Farhana, A−, Dhaka) gives Sample Donor (O+) a request they can't give to, so Open Requests shows one compatible and one incompatible request. Tests move time forward with `store.now = ...`.
 - Named routes: names in `utils/app_routes.dart` (`AppRoutes`), route table in `app.dart`. Buttons for screens not built yet push `AppRoutes.comingSoon` with the feature name as `arguments`.
 - Mock repositories share one in-memory `MockStore` (`data/mock/mock_store.dart`), created once in `app.dart` and passed to every mock repository. That is how an account made on sign-up can log in later, and how a donor profile saved by `MockDonorRepository` makes `MockAuthRepository` return `isDonor: true`. New mock repositories read and write the same store; tests create a fresh `MockStore()` each time.
-- `AppUser.isDonor` decides donor-only UI (Sample Donor is a donor, Sample Seeker is not). Log out is a temporary app-bar icon on Home until Profile exists.
+- `request-3` (fulfilled, owned by sample donor Karim) has an unanswered "Did you donate?" from Sample Donor that is already past its 24 h wait, so Sample Donor's Dashboard shows the question but they can still respond to `request-1`. Each sample donor's `lastDonationDate` is seeded as a `registration` entry in their donation history.
+- "Did you donate?" rules live in `utils/donate_question_rules.dart`. While a question is due and less than 24 h old, the donor is hidden from Find Blood and can't tap I'm Interested (`blockingResponseOf`). Yes and Add donation both go through `MockStore.recordDonation`, which keeps Red if the donor set it.
+- `AppUser.isDonor` decides donor-only UI (Sample Donor is a donor, Sample Seeker is not). Home's app bar has a Dashboard icon and a temporary Log out icon (until Profile exists). My Requests and Open Requests are reached from the Dashboard.
 
 ## Next tasks (agreed, not started)
-- Donation history (when built): the last donation date entered at registration (`DonorProfile.lastDonationDate`) must count as the first entry in the donor's history. Registration doesn't create that entry yet.
 - Agree the next task before starting.
 
 ## Commands

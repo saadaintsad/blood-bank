@@ -37,6 +37,16 @@ class AppRoutes {
   /// Open requests in the donor's district. Donors only.
   static const String openRequests = '/open-requests';
 
+  /// The logged-in user's Dashboard: profile, requests, and for donors
+  /// their availability, donations and "Did you donate?" questions.
+  static const String dashboard = '/dashboard';
+
+  /// The donor's donation history. Donors only.
+  static const String donationHistory = '/donation-history';
+
+  /// The Add donation form. Donors only. Pops with `true` after saving.
+  static const String addDonation = '/add-donation';
+
   /// Placeholder for screens that are not built yet. Pass the feature
   /// name as `arguments`, e.g. pushNamed(comingSoon, arguments: 'Find Blood').
   static const String comingSoon = '/coming-soon';

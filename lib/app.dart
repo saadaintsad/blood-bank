@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'data/mock/mock_auth_repository.dart';
+import 'data/mock/mock_donation_repository.dart';
 import 'data/mock/mock_donor_repository.dart';
 import 'data/mock/mock_interest_repository.dart';
 import 'data/mock/mock_request_repository.dart';
 import 'data/mock/mock_store.dart';
+import 'data/repositories/donation_repository.dart';
 import 'data/repositories/donor_repository.dart';
 import 'data/repositories/interest_repository.dart';
 import 'data/repositories/request_repository.dart';
+import 'providers/add_donation_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/dashboard_provider.dart';
+import 'providers/donation_history_provider.dart';
 import 'providers/donor_search_provider.dart';
 import 'providers/my_requests_provider.dart';
 import 'providers/open_requests_provider.dart';
@@ -19,6 +24,9 @@ import 'screens/auth/donor_registration/donor_registration_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/seeker_signup_screen.dart';
 import 'screens/coming_soon/coming_soon_screen.dart';
+import 'screens/dashboard/dashboard_screen.dart';
+import 'screens/donor/add_donation_screen.dart';
+import 'screens/donor/donation_history_screen.dart';
 import 'screens/donor/donor_details_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/requests/my_requests_screen.dart';
@@ -63,6 +71,9 @@ class _ReddifyAppState extends State<ReddifyApp> {
         ),
         Provider<InterestRepository>(
           create: (_) => MockInterestRepository(_store),
+        ),
+        Provider<DonationRepository>(
+          create: (_) => MockDonationRepository(_store),
         ),
         // ChangeNotifierProvider: also rebuilds listeners when it changes.
         ChangeNotifierProvider(
@@ -153,6 +164,42 @@ class _ReddifyAppState extends State<ReddifyApp> {
                 viewerId: user.id,
               )..load(),
               child: const OpenRequestsScreen(),
+            );
+          },
+          AppRoutes.dashboard: (context) {
+            final user = context.read<AuthProvider>().currentUser;
+            if (user == null) return const LoginScreen();
+            return ChangeNotifierProvider(
+              create: (context) => DashboardProvider(
+                context.read<RequestRepository>(),
+                context.read<DonorRepository>(),
+                context.read<DonationRepository>(),
+                context.read<InterestRepository>(),
+                user: user,
+              )..load(),
+              child: const DashboardScreen(),
+            );
+          },
+          AppRoutes.donationHistory: (context) {
+            final user = context.read<AuthProvider>().currentUser;
+            if (user == null) return const LoginScreen();
+            return ChangeNotifierProvider(
+              create: (context) => DonationHistoryProvider(
+                context.read<DonationRepository>(),
+                donorId: user.id,
+              )..load(),
+              child: const DonationHistoryScreen(),
+            );
+          },
+          AppRoutes.addDonation: (context) {
+            final user = context.read<AuthProvider>().currentUser;
+            if (user == null) return const LoginScreen();
+            return ChangeNotifierProvider(
+              create: (context) => AddDonationProvider(
+                context.read<DonationRepository>(),
+                donorId: user.id,
+              ),
+              child: const AddDonationScreen(),
             );
           },
           AppRoutes.comingSoon: (_) => const ComingSoonScreen(),

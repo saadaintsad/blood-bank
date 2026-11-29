@@ -1,3 +1,4 @@
+import '../../models/donate_question.dart';
 import '../../models/donor_response.dart';
 import '../../models/interested_donor.dart';
 
@@ -17,7 +18,9 @@ abstract class InterestRepository {
     required String donorId,
   });
 
-  /// [donorId]'s response whose 3-hour window is running now, or null.
+  /// [donorId]'s response that blocks them from responding now, or null:
+  /// its 3-hour window is running, or its "Did you donate?" question is
+  /// waiting for an answer (less than 24 hours old).
   Future<DonorResponse?> getActiveResponse(String donorId);
 
   /// [donorId]'s response to request [requestId], or null if they have
@@ -33,6 +36,24 @@ abstract class InterestRepository {
   Future<List<InterestedDonor>> getInterestedDonors(
     String requestId, {
     required String viewerId,
+  });
+
+  /// [donorId]'s unanswered "Did you donate?" questions whose time has
+  /// come, oldest first. Questions past the 24-hour wait stay in the
+  /// list, so the donor can still answer them.
+  Future<List<DonateQuestion>> getDonateQuestions(String donorId);
+
+  /// Answers the question of response [responseId].
+  ///
+  /// Yes ([donated] true) records a donation on [donationDate], which is
+  /// required and can't be in the future. No only saves the answer: the
+  /// donor keeps the status they had. Throws [InterestException] if the
+  /// question isn't [donorId]'s, isn't due yet or was already answered.
+  Future<void> answerDonateQuestion(
+    String responseId, {
+    required String donorId,
+    required bool donated,
+    DateTime? donationDate,
   });
 }
 

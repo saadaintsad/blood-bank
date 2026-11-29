@@ -51,3 +51,21 @@ enum Gender {
   /// Text shown on the gender buttons.
   final String label;
 }
+
+/// Where an entry in a donor's donation history came from.
+enum DonationSource {
+  /// The last donation date the donor gave when registering. It counts as
+  /// the first entry in their history.
+  registration('From registration'),
+
+  /// A "Yes" to "Did you successfully donate blood?" after I'm Interested.
+  interest('Through Reddify'),
+
+  /// Added by the donor with Add donation.
+  manual('Added by you');
+
+  const DonationSource(this.label);
+
+  /// Short text shown on the history row.
+  final String label;
+}

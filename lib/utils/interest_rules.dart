@@ -75,8 +75,11 @@ DateTime donateQuestionAt(DateTime requiredDate, DateTime tappedAt) {
 /// [patientGroup] patient, or null when they can.
 ///
 /// Only Green donors whose group can give to the patient may respond
-/// (agreed 28 Nov 2026). [activeResponse] is the donor's running window
-/// on another request, if any. [now] is used for the Yellow countdown.
+/// (agreed 28 Nov 2026). [activeResponse] is the donor's response that
+/// blocks them right now, if any: its 3-hour window is running, or its
+/// "Did you donate?" is waiting for an answer (see blockingResponseOf in
+/// utils/donate_question_rules.dart). [now] is used for the Yellow
+/// countdown.
 String? interestBlockReason({
   required DonorProfile profile,
   required String patientGroup,
@@ -107,8 +110,13 @@ String? interestBlockReason({
         'to this patient (${shown(patientGroup)}).';
   }
   if (activeResponse != null) {
-    return 'You responded to another request. You can respond again at '
-        '${formatTime(hiddenUntil(activeResponse))}.';
+    if (isInHiddenWindow(activeResponse, now)) {
+      return 'You responded to another request. You can respond again at '
+          '${formatTime(hiddenUntil(activeResponse))}.';
+    }
+    // Past the 3 hours, so the response blocks because "Did you donate?"
+    // is waiting for an answer (utils/donate_question_rules.dart).
+    return 'Answer "Did you donate?" on your Dashboard first.';
   }
   return null;
 }

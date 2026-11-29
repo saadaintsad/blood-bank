@@ -44,4 +44,21 @@ class DonorProfile {
 
   /// Green, Yellow or Red. Set from [lastDonationDate] at registration.
   final DonorStatus status;
+
+  /// A copy with a new status or last donation date, e.g. after the donor
+  /// switches to Not available or records a donation.
+  DonorProfile copyWith({DonorStatus? status, DateTime? lastDonationDate}) {
+    return DonorProfile(
+      userId: userId,
+      bloodGroup: bloodGroup,
+      gender: gender,
+      dateOfBirth: dateOfBirth,
+      district: district,
+      area: area,
+      extraLocationDetails: extraLocationDetails,
+      lastDonationDate: lastDonationDate ?? this.lastDonationDate,
+      receiveAlerts: receiveAlerts,
+      status: status ?? this.status,
+    );
+  }
 }

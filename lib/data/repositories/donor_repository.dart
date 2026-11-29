@@ -28,6 +28,11 @@ abstract class DonorRepository {
   /// see it. Only viewers with an open blood request may, and only for
   /// Green or Yellow donors (the future `donor_contacts` RLS rule).
   Future<String?> getDonorPhone(String donorId, {required String viewerId});
+
+  /// Switches donor [userId] between available ([available] true) and Not
+  /// available (Red). Switching on lets the last donation date decide
+  /// between Green and Yellow. Returns the updated profile.
+  Future<DonorProfile> setAvailable(String userId, {required bool available});
 }
 
 /// Thrown when saving a donor profile fails. [message] is safe to show.

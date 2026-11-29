@@ -3,9 +3,10 @@ import '../../models/donor_search_filters.dart';
 import '../../models/donor_search_result.dart';
 import '../../models/enums.dart';
 import '../../utils/blood_compatibility.dart';
+import '../../utils/donate_question_rules.dart';
+import '../../utils/donation_history.dart';
 import '../../utils/donor_search.dart';
 import '../../utils/eligibility.dart';
-import '../../utils/interest_rules.dart';
 import '../repositories/donor_repository.dart';
 import 'mock_store.dart';
 
@@ -29,6 +30,8 @@ class MockDonorRepository implements DonorRepository {
       throw const DonorException('You are already registered as a donor.');
     }
     _store.donorProfilesByUserId[profile.userId] = profile;
+    // The last donation date counts as the first entry in their history.
+    _store.addRegistrationDonation(profile);
     return profile;
   }
 
@@ -65,8 +68,9 @@ class MockDonorRepository implements DonorRepository {
       if (status == DonorStatus.notAvailable) continue; // Red is hidden.
       if (filters.onlyAvailable && status != DonorStatus.available) continue;
       // Hidden for 3 hours after tapping "I'm Interested", so other
-      // seekers don't call them while they help someone.
-      final response = activeResponseOf(
+      // seekers don't call them while they help someone, and while
+      // "Did you donate?" waits for an answer (up to 24 hours).
+      final response = blockingResponseOf(
         _store.responsesById.values,
         profile.userId,
         _store.now,
@@ -118,5 +122,24 @@ class MockDonorRepository implements DonorRepository {
     );
     if (status == DonorStatus.notAvailable) return null;
     return _store.userById(donorId)?.phone;
+  }
+
+  @override
+  Future<DonorProfile> setAvailable(
+    String userId, {
+    required bool available,
+  }) async {
+    await Future.delayed(delay);
+    final profile = _store.donorProfilesByUserId[userId];
+    if (profile == null) {
+      throw const DonorException('You are not registered as a donor.');
+    }
+    final updated = profileWithAvailability(
+      profile,
+      available: available,
+      today: _store.now,
+    );
+    _store.donorProfilesByUserId[userId] = updated;
+    return updated;
   }
 }

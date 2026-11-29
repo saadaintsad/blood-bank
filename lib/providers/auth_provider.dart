@@ -3,21 +3,31 @@ import 'package:flutter/foundation.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/donor_repository.dart';
 import '../models/donor.dart';
+import '../models/enums.dart';
 import '../models/user.dart';
+import '../utils/eligibility.dart';
 
 /// Holds the login state and tells listening widgets when it changes.
 ///
 /// A ChangeNotifier is a class that can call notifyListeners(). Widgets
 /// that "watch" it (with Provider's context.watch) rebuild when it does.
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this._authRepository, this._donorRepository);
+  AuthProvider(
+    this._authRepository,
+    this._donorRepository, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   // The provider talks to the interfaces, not to the mocks directly, so the
   // Supabase versions can be swapped in later from app.dart.
   final AuthRepository _authRepository;
   final DonorRepository _donorRepository;
 
+  /// Gives the current time. Tests pass a fixed one.
+  final DateTime Function() _clock;
+
   AppUser? _currentUser;
+  DonorProfile? _donorProfile;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -32,15 +42,46 @@ class AuthProvider extends ChangeNotifier {
 
   bool get isLoggedIn => _currentUser != null;
 
+  /// The logged-in user's own donor profile, or null when they aren't a
+  /// donor (or nobody is logged in). Home's donor card shows it.
+  DonorProfile? get donorProfile => _donorProfile;
+
+  /// The donor's status today (Yellow turns Green by itself), or null.
+  DonorStatus? get donorStatus {
+    final profile = _donorProfile;
+    if (profile == null) return null;
+    return currentStatus(
+      profile.status,
+      profile.lastDonationDate,
+      profile.gender,
+      _clock(),
+    );
+  }
+
+  /// Days until a Yellow donor can give again, 0 otherwise.
+  int get daysUntilAvailable {
+    final profile = _donorProfile;
+    if (profile == null) return 0;
+    return daysUntilEligible(
+      profile.lastDonationDate,
+      profile.gender,
+      _clock(),
+    );
+  }
+
   /// Tries to log in. Returns true on success.
   ///
   /// [phone] must already be normalized to 01XXXXXXXXX.
   Future<bool> logIn({required String phone, required String password}) {
     return _run(() async {
-      _currentUser = await _authRepository.logIn(
+      final user = await _authRepository.logIn(
         phone: phone,
         password: password,
       );
+      _currentUser = user;
+      _donorProfile = user.isDonor
+          ? await _donorRepository.getProfile(user.id)
+          : null;
     });
   }
 
@@ -57,6 +98,7 @@ class AuthProvider extends ChangeNotifier {
         phone: phone,
         password: password,
       );
+      _donorProfile = null; // A new account is never a donor yet.
     });
   }
 
@@ -67,9 +109,22 @@ class AuthProvider extends ChangeNotifier {
   /// (and a user id) to attach the profile to.
   Future<bool> registerDonor(DonorProfile profile) {
     return _run(() async {
-      await _donorRepository.registerDonor(profile);
+      _donorProfile = await _donorRepository.registerDonor(profile);
       _currentUser = _currentUser!.copyWith(isDonor: true);
     });
+  }
+
+  /// Loads the donor profile again, e.g. after the Dashboard changed the
+  /// donor's availability or recorded a donation. Errors keep the old one.
+  Future<void> refreshDonorProfile() async {
+    final user = _currentUser;
+    if (user == null || !user.isDonor) return;
+    try {
+      _donorProfile = await _donorRepository.getProfile(user.id);
+    } catch (_) {
+      return; // Keep showing what we had.
+    }
+    notifyListeners();
   }
 
   /// Logs the current user out.
@@ -78,6 +133,7 @@ class AuthProvider extends ChangeNotifier {
   /// the local state. The Supabase version will also sign out there.
   void logOut() {
     _currentUser = null;
+    _donorProfile = null;
     _errorMessage = null;
     notifyListeners(); // Screens watching us switch to the logged-out view.
   }

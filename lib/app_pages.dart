@@ -23,8 +23,6 @@ import 'screens/donor/add_donation_screen.dart';
 import 'screens/donor/donation_history_screen.dart';
 import 'screens/profile/edit_profile_screen.dart';
 import 'screens/profile/settings_screen.dart';
-import 'screens/requests/my_requests_screen.dart';
-import 'screens/requests/open_requests_screen.dart';
 import 'screens/requests/post_request_screen.dart';
 import 'screens/requests/request_details_screen.dart';
 import 'screens/requests/requests_tab_screen.dart';
@@ -38,7 +36,9 @@ import 'screens/search/find_blood_screen.dart';
 // the provider.
 //
 // They live here, not in app.dart, because both the route table
-// (app.dart) and the bottom navigation tabs (MainShell) use them.
+// (app.dart) and the bottom navigation tabs (MainShell) use them. The
+// tabs (Find Blood, Requests, Dashboard) have no route of their own:
+// switch to them with showTab (utils/navigation.dart).
 
 /// Builds [page] for the logged-in user. If nobody is logged in (e.g.
 /// someone typed the address in Chrome), shows Login instead.
@@ -85,26 +85,6 @@ OpenRequestsProvider _openRequestsProvider(BuildContext context, AppUser user) {
     context.read<DonorRepository>(),
     viewerId: user.id,
   )..load();
-}
-
-Widget buildMyRequestsPage(BuildContext context) {
-  return _forLoggedInUser(
-    context,
-    (user) => ChangeNotifierProvider(
-      create: (context) => _myRequestsProvider(context, user),
-      child: const MyRequestsScreen(),
-    ),
-  );
-}
-
-Widget buildOpenRequestsPage(BuildContext context) {
-  return _forLoggedInUser(
-    context,
-    (user) => ChangeNotifierProvider(
-      create: (context) => _openRequestsProvider(context, user),
-      child: const OpenRequestsScreen(),
-    ),
-  );
 }
 
 /// The Requests tab: My Requests for everyone, plus Open Requests for

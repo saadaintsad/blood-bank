@@ -5,8 +5,8 @@ import 'package:bloodbank/models/new_blood_request.dart';
 import 'package:bloodbank/models/user.dart';
 import 'package:bloodbank/providers/my_requests_provider.dart';
 import 'package:bloodbank/providers/post_request_provider.dart';
-import 'package:bloodbank/screens/requests/my_requests_screen.dart';
 import 'package:bloodbank/screens/requests/post_request_screen.dart';
+import 'package:bloodbank/screens/requests/widgets/my_requests_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -125,7 +125,8 @@ void main() {
             userId: requester.id,
             clock: () => today,
           )..load(),
-          child: const MyRequestsScreen(),
+          // The list as the Requests tab shows it, under an app bar.
+          child: const Scaffold(body: MyRequestsList()),
         ),
       );
 

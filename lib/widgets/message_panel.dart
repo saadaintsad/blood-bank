@@ -6,7 +6,7 @@ import '../theme/spacing.dart';
 /// A centred icon, title, optional message and optional button.
 ///
 /// Used for the hint, empty, error and "limit reached" states of list and
-/// form screens (Find Blood, My Requests, Post Request).
+/// form screens (Find Blood, Requests, Dashboard, Post Request).
 class MessagePanel extends StatelessWidget {
   const MessagePanel({
     super.key,

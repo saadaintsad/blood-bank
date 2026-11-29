@@ -53,18 +53,17 @@ void main() {
       final responses = [response()];
       final inWindow = DateTime(2026, 11, 28, 11, 30);
       expect(activeResponseOf(responses, 'donor-1', inWindow), isNotNull);
-      expect(canRespondNow(responses, 'donor-1', inWindow), isFalse);
     });
 
     test('they can respond again once the 3 hours are over', () {
       final responses = [response()];
       final later = DateTime(2026, 11, 28, 13, 0);
-      expect(canRespondNow(responses, 'donor-1', later), isTrue);
+      expect(activeResponseOf(responses, 'donor-1', later), isNull);
     });
 
     test('other donors are not affected', () {
       final responses = [response()];
-      expect(canRespondNow(responses, 'donor-2', tap), isTrue);
+      expect(activeResponseOf(responses, 'donor-2', tap), isNull);
     });
   });
 

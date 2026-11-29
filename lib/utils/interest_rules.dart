@@ -49,15 +49,6 @@ DonorResponse? activeResponseOf(
   return null;
 }
 
-/// True when [donorId] may tap "I'm Interested" on a new request now.
-bool canRespondNow(
-  Iterable<DonorResponse> responses,
-  String donorId,
-  DateTime now,
-) {
-  return activeResponseOf(responses, donorId, now) == null;
-}
-
 /// When to ask "Did you successfully donate blood?": 8 PM on the
 /// request's required date, or 3 hours after the tap if that is later.
 DateTime donateQuestionAt(DateTime requiredDate, DateTime tappedAt) {

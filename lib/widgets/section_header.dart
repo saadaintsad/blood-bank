@@ -6,9 +6,9 @@ import '../theme/spacing.dart';
 ///
 /// Example:
 ///   SectionHeader(
-///     title: 'Urgent requests',
+///     title: 'My Requests',
 ///     actionLabel: 'See all',
-///     onAction: _openRequests,
+///     onAction: _openMyRequests,
 ///   )
 class SectionHeader extends StatelessWidget {
   const SectionHeader({

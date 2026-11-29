@@ -3,6 +3,9 @@
 /// Keeping the names here (not as typed strings in each screen) means a
 /// typo becomes a compile error instead of a "route not found" crash.
 /// The table that maps each name to a screen is in app.dart.
+///
+/// The bottom navigation tabs (Home, Find Blood, Requests, Dashboard) are
+/// not routes: switch to them with showTab (utils/navigation.dart).
 class AppRoutes {
   AppRoutes._();
 
@@ -18,9 +21,6 @@ class AppRoutes {
   /// The multi-step donor registration form.
   static const String donorRegistration = '/register-donor';
 
-  /// Donor search. Needs a logged-in user.
-  static const String findBlood = '/find-blood';
-
   /// One donor's details. Pass a DonorDetailsArgs as `arguments`.
   static const String donorDetails = '/donor-details';
 
@@ -28,19 +28,9 @@ class AppRoutes {
   /// as `arguments`; it decides where the user goes after posting.
   static const String postRequest = '/post-request';
 
-  /// The logged-in user's own requests, with Mark Fulfilled and Cancel.
-  static const String myRequests = '/my-requests';
-
   /// One request's details. Pass the request id (a String) as
   /// `arguments`. The seeker sees their own view, donors see theirs.
   static const String requestDetails = '/request-details';
-
-  /// Open requests in the donor's district. Donors only.
-  static const String openRequests = '/open-requests';
-
-  /// The logged-in user's Dashboard: profile, requests, and for donors
-  /// their availability, donations and "Did you donate?" questions.
-  static const String dashboard = '/dashboard';
 
   /// The donor's donation history. Donors only.
   static const String donationHistory = '/donation-history';
@@ -59,8 +49,4 @@ class AppRoutes {
 
   /// The Change password form.
   static const String changePassword = '/change-password';
-
-  /// Placeholder for screens that are not built yet. Pass the feature
-  /// name as `arguments`, e.g. pushNamed(comingSoon, arguments: 'Find Blood').
-  static const String comingSoon = '/coming-soon';
 }

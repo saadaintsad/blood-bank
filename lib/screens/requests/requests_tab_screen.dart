@@ -9,8 +9,8 @@ import 'widgets/open_requests_list.dart';
 /// The Requests tab of the bottom navigation.
 ///
 /// Everyone sees My Requests. Donors also get two tabs under the app bar,
-/// "My requests" and "Open in Dhaka" (their district), to switch between their own requests
-/// and Open Requests near them.
+/// "My requests" and "Open in [district]", to switch between their
+/// own requests and Open Requests near them.
 ///
 /// Layout only. app_pages.dart creates MyRequestsProvider (and for donors
 /// OpenRequestsProvider) above this screen.

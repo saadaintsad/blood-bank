@@ -17,7 +17,6 @@ import 'providers/main_tab_provider.dart';
 import 'screens/auth/donor_registration/donor_registration_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/seeker_signup_screen.dart';
-import 'screens/coming_soon/coming_soon_screen.dart';
 import 'screens/donor/donor_details_screen.dart';
 import 'screens/home/root_screen.dart';
 import 'screens/profile/change_password_screen.dart';
@@ -82,7 +81,7 @@ class _ReddifyAppState extends State<ReddifyApp> {
         // screen, dialog and snackbar appears inside the phone frame.
         builder: (context, child) => PhoneFrame(child: child!),
         // Named routes: each name maps to a function that builds a screen.
-        // `buildFindBloodPage` without brackets passes the function itself,
+        // `buildPostRequestPage` without brackets passes the function itself,
         // which Flutter calls with a BuildContext when the route opens.
         // Screens open each other with Navigator.pushNamed(context, name),
         // which puts the new screen on top of a stack; pop() goes back.
@@ -94,15 +93,11 @@ class _ReddifyAppState extends State<ReddifyApp> {
           AppRoutes.seekerSignup: (_) => const SeekerSignupScreen(),
           AppRoutes.donorRegistration: (_) => const DonorRegistrationScreen(),
           // The builders below (app_pages.dart) give each screen a fresh
-          // provider per visit. Find Blood, My Requests, Open Requests and
-          // the Dashboard are tabs too, and the tabs use the same builders.
-          AppRoutes.findBlood: buildFindBloodPage,
+          // provider per visit. Find Blood, Requests and the Dashboard are
+          // tabs of MainShell, not routes: open them with showTab.
           AppRoutes.donorDetails: (_) => const DonorDetailsScreen(),
           AppRoutes.postRequest: buildPostRequestPage,
-          AppRoutes.myRequests: buildMyRequestsPage,
           AppRoutes.requestDetails: buildRequestDetailsPage,
-          AppRoutes.openRequests: buildOpenRequestsPage,
-          AppRoutes.dashboard: buildDashboardPage,
           AppRoutes.donationHistory: buildDonationHistoryPage,
           AppRoutes.addDonation: buildAddDonationPage,
           // Profile and Change password read and save through the
@@ -111,7 +106,6 @@ class _ReddifyAppState extends State<ReddifyApp> {
           AppRoutes.editProfile: buildEditProfilePage,
           AppRoutes.settings: buildSettingsPage,
           AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
-          AppRoutes.comingSoon: (_) => const ComingSoonScreen(),
         },
       ),
     );

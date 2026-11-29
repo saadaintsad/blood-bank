@@ -12,9 +12,9 @@ enum AppButtonVariant {
 /// The app's standard button.
 ///
 /// Example:
-///   AppButton(label: 'Search donors', onPressed: _search)
+///   AppButton(label: 'Search', onPressed: _search)
 ///   AppButton(
-///     label: 'Become a donor',
+///     label: 'Register as Donor',
 ///     variant: AppButtonVariant.outlined,
 ///     onPressed: _register,
 ///   )
@@ -32,7 +32,7 @@ class AppButton extends StatelessWidget {
     this.fullWidth = true,
   });
 
-  /// Text on the button. Name the action: "Search donors", not "Submit".
+  /// Text on the button. Name the action: "Post Request", not "Submit".
   final String label;
 
   /// Called on tap. Pass `null` to show the button as disabled.

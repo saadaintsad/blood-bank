@@ -13,7 +13,8 @@ import '../../../widgets/request_card.dart';
 
 /// The list part of Open Requests: open blood requests in the donor's
 /// district, the ones their blood group can give to first. It has no
-/// Scaffold, so both OpenRequestsScreen and the Requests tab can show it.
+/// Scaffold: the Requests tab (RequestsTabScreen) shows it as donors'
+/// second tab.
 ///
 /// Needs an OpenRequestsProvider above it.
 class OpenRequestsList extends StatelessWidget {

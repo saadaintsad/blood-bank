@@ -5,8 +5,8 @@ import 'package:bloodbank/data/mock/mock_store.dart';
 import 'package:bloodbank/models/user.dart';
 import 'package:bloodbank/providers/open_requests_provider.dart';
 import 'package:bloodbank/providers/request_details_provider.dart';
-import 'package:bloodbank/screens/requests/open_requests_screen.dart';
 import 'package:bloodbank/screens/requests/request_details_screen.dart';
+import 'package:bloodbank/screens/requests/widgets/open_requests_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -126,7 +126,8 @@ void main() {
             MockDonorRepository(store, delay: Duration.zero),
             viewerId: donor.id,
           )..load(),
-          child: const OpenRequestsScreen(),
+          // The list as the donor's second Requests tab shows it.
+          child: const Scaffold(body: OpenRequestsList()),
         ),
       );
 

@@ -29,7 +29,7 @@ Future<void> postRequestFromMyRequests(BuildContext context) async {
 
 /// The list part of My Requests: the user's own requests with their
 /// status, and Mark Fulfilled / Cancel for the open ones. It has no
-/// Scaffold, so both MyRequestsScreen and the Requests tab can show it.
+/// Scaffold: the Requests tab (RequestsTabScreen) puts it under its app bar.
 ///
 /// Needs a MyRequestsProvider above it.
 class MyRequestsList extends StatelessWidget {

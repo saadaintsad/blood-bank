@@ -16,7 +16,7 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = onDark ? Colors.white : AppColors.ink;
+    final textColor = onDark ? AppColors.onDark : AppColors.ink;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -26,7 +26,7 @@ class AppLogo extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: onDark ? Colors.white : AppColors.surface,
+            color: onDark ? AppColors.onDark : AppColors.surface,
             border: Border.all(color: AppColors.primary, width: 1.5),
             borderRadius: BorderRadius.circular(AppRadius.badge),
           ),

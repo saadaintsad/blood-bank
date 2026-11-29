@@ -67,8 +67,8 @@ class InterestAction extends StatelessWidget {
         if (reason == null)
           Text(
             'The seeker will see your name and number. You will be hidden '
-            "from search for 3 hours and can't respond to another request "
-            'during that time.',
+            'from search for ${interestHiddenPeriod.inHours} hours and '
+            "can't respond to another request during that time.",
             style: mutedStyle,
           )
         else

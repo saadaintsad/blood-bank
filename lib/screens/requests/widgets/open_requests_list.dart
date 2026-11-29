@@ -6,8 +6,9 @@ import '../../../providers/open_requests_provider.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/app_routes.dart';
-import '../../../widgets/app_button.dart';
 import '../../../widgets/compatible_label.dart';
+import '../../../widgets/error_panel.dart';
+import '../../../widgets/loading_view.dart';
 import '../../../widgets/message_panel.dart';
 import '../../../widgets/request_card.dart';
 
@@ -36,24 +37,12 @@ class OpenRequestsList extends StatelessWidget {
     final provider = context.watch<OpenRequestsProvider>();
 
     if (provider.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const LoadingView();
     }
 
     final error = provider.errorMessage;
     if (error != null) {
-      return MessagePanel(
-        icon: Icons.cloud_off_outlined,
-        title: error,
-        action: AppButton(
-          label: 'Try again',
-          icon: Icons.refresh,
-          variant: AppButtonVariant.outlined,
-          onPressed: provider.load,
-        ),
-      );
+      return ErrorPanel(message: error, onRetry: provider.load);
     }
 
     final district = provider.district ?? 'your district';

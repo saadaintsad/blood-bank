@@ -145,7 +145,7 @@ class DashboardProvider extends SafeChangeNotifier {
     try {
       await _loadAll();
     } catch (_) {
-      _errorMessage = 'Could not load your dashboard. Please try again.';
+      _errorMessage = "Couldn't load your dashboard.";
     } finally {
       _isLoading = false;
       notifyListeners();

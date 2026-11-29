@@ -4,10 +4,10 @@ import 'package:provider/provider.dart';
 import '../../../../models/enums.dart';
 import '../../../../models/user.dart';
 import '../../../../providers/donor_registration_provider.dart';
-import '../../../../theme/colors.dart';
 import '../../../../theme/spacing.dart';
 import '../../../../widgets/blood_group_picker.dart';
 import '../../../../widgets/date_field.dart';
+import '../../../../widgets/initial_avatar.dart';
 import '../../../../widgets/labelled_field.dart';
 import '../../../../widgets/privacy_note.dart';
 
@@ -111,16 +111,7 @@ class _RegisteringAsCard extends StatelessWidget {
         child: Row(
           children: [
             // An initial-letter avatar instead of a photo.
-            CircleAvatar(
-              backgroundColor: AppColors.primarySoft,
-              foregroundColor: AppColors.primaryDark,
-              child: Text(
-                user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                style: textTheme.titleMedium?.copyWith(
-                  color: AppColors.primaryDark,
-                ),
-              ),
-            ),
+            InitialAvatar(name: user.name, size: 40),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(

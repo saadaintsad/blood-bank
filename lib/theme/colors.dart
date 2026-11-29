@@ -93,6 +93,19 @@ class AppColors {
   static const Color errorSoft = Color(0xFFFBE4E2);
 
   // ---------------------------------------------------------------------------
+  // Text on dark slate (the Home footer)
+  // ---------------------------------------------------------------------------
+
+  /// Main text and icons on [ink] (about 15.9 : 1).
+  static const Color onDark = Color(0xFFFFFFFF);
+
+  /// Secondary text on [ink] (about 8.6 : 1).
+  static const Color onDarkMuted = Color(0xFFB9C0C4);
+
+  /// A quiet divider line on [ink].
+  static const Color onDarkDivider = Color(0xFF3A4246);
+
+  // ---------------------------------------------------------------------------
   // Web preview
   // ---------------------------------------------------------------------------
 

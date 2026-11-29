@@ -49,6 +49,18 @@ class AppTextStyles {
     );
   }
 
+  /// The big two-line headline on the Home hero ("Donate Blood, Save
+  /// Lives."). Bigger and tighter than displaySmall, used only there.
+  static TextStyle get heroHeadline {
+    return GoogleFonts.archivo(
+      fontSize: 36,
+      fontWeight: FontWeight.w800,
+      height: 1.1,
+      letterSpacing: -0.8,
+      color: AppColors.onPrimary,
+    );
+  }
+
   /// Heavy style for the letters inside a blood-group stamp ("AB+").
   /// The size is set by the badge itself, so only weight and spacing here.
   static TextStyle get bloodGroup {

@@ -9,9 +9,6 @@ import 'app_logo.dart';
 class HomeFooter extends StatelessWidget {
   const HomeFooter({super.key});
 
-  // A light grey for secondary text on the dark footer (about 9 : 1).
-  static const Color _mutedOnDark = Color(0xFFB9C0C4);
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -32,7 +29,7 @@ class HomeFooter extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppStrings.tagline,
-            style: textTheme.bodyMedium?.copyWith(color: _mutedOnDark),
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.onDarkMuted),
           ),
           const SizedBox(height: AppSpacing.lg),
           const _ContactRow(icon: Icons.call_outlined, text: AppContact.phone),
@@ -55,11 +52,11 @@ class HomeFooter extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          const Divider(color: Color(0xFF3A4246)),
+          const Divider(color: AppColors.onDarkDivider),
           const SizedBox(height: AppSpacing.md),
           Text(
             '© $year ${AppStrings.appName}. Made for voluntary donors in Bangladesh.',
-            style: textTheme.bodySmall?.copyWith(color: _mutedOnDark),
+            style: textTheme.bodySmall?.copyWith(color: AppColors.onDarkMuted),
           ),
         ],
       ),
@@ -80,12 +77,12 @@ class _ContactRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: HomeFooter._mutedOnDark),
+          Icon(icon, size: 20, color: AppColors.onDarkMuted),
           const SizedBox(width: 12),
           Text(
             text,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Colors.white),
+                ?.copyWith(color: AppColors.onDark),
           ),
         ],
       ),
@@ -106,7 +103,7 @@ class _SocialButton extends StatelessWidget {
       onPressed: () {}, // Links will be added in a later stage.
       tooltip: name,
       icon: Icon(icon),
-      color: Colors.white,
+      color: AppColors.onDark,
     );
   }
 }

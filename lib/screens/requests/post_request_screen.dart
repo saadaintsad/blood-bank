@@ -7,6 +7,7 @@ import '../../theme/spacing.dart';
 import '../../utils/navigation.dart';
 import '../../utils/request_rules.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/message_panel.dart';
 import 'widgets/post_request_form.dart';
 
@@ -30,10 +31,7 @@ class PostRequestScreen extends StatelessWidget {
 
     final Widget body;
     if (post.isChecking) {
-      body = const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      body = const LoadingView();
     } else if (post.limitReached) {
       body = _LimitReachedPanel(origin: origin);
     } else {

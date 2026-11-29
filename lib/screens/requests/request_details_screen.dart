@@ -4,15 +4,19 @@ import 'package:provider/provider.dart';
 import '../../providers/request_details_provider.dart';
 import '../../theme/spacing.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/emergency_rules.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/contact_card.dart';
+import '../../widgets/error_panel.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/message_panel.dart';
+import 'widgets/close_request_flow.dart';
 import 'widgets/emergency_alert_card.dart';
 import 'widgets/interest_action.dart';
 import 'widgets/interested_donors_section.dart';
 import 'widgets/request_info_card.dart';
 import 'widgets/seeker_actions.dart';
-import 'widgets/seeker_contact_card.dart';
 
 /// One blood request ("Blood requests" and the "I'm Interested flow" in
 /// docs/requirements.md, walkthrough Scenes 5 and 6).
@@ -42,26 +46,15 @@ class RequestDetailsScreen extends StatelessWidget {
     final provider = context.watch<RequestDetailsProvider>();
 
     if (provider.isLoading) {
-      return const [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
+      return const [LoadingView()];
     }
 
     final request = provider.request;
     if (request == null) {
       return [
-        MessagePanel(
-          icon: Icons.cloud_off_outlined,
-          title: provider.errorMessage ?? 'This request could not be found.',
-          action: AppButton(
-            label: 'Try again',
-            icon: Icons.refresh,
-            variant: AppButtonVariant.outlined,
-            onPressed: provider.load,
-          ),
+        ErrorPanel(
+          message: provider.errorMessage ?? 'This request could not be found.',
+          onRetry: provider.load,
         ),
       ];
     }
@@ -105,7 +98,11 @@ class RequestDetailsScreen extends StatelessWidget {
         ),
         if (provider.seekerPhone != null) ...[
           gap,
-          SeekerContactCard(phone: provider.seekerPhone!),
+          ContactCard(
+            title: "Seeker's contact",
+            phone: provider.seekerPhone!,
+            reason: "You see this number because you're a registered donor.",
+          ),
         ],
       ],
       RequestViewerRole.other => [
@@ -153,7 +150,7 @@ class RequestDetailsScreen extends StatelessWidget {
       message:
           'Every donor in $district with alerts on will be told about this '
           'request, whatever their blood group. You can only do this once '
-          'every 15 days.',
+          'every $emergencyCooldownDays days.',
       confirmLabel: 'Send alert',
       dismissLabel: 'Not now',
     );
@@ -167,59 +164,16 @@ class RequestDetailsScreen extends StatelessWidget {
   }
 
   Future<void> _markFulfilled(BuildContext context) {
-    final patient = context.read<RequestDetailsProvider>().request!.patientName;
-    return _confirmAndClose(
+    final provider = context.read<RequestDetailsProvider>();
+    return confirmMarkFulfilled(
       context,
-      title: 'Mark as fulfilled?',
-      message:
-          'Glad you found blood for $patient. The request will close and '
-          "can't be reopened.",
-      confirmLabel: 'Mark Fulfilled',
-      successMessage: 'Request marked Fulfilled.',
-      close: (provider) => provider.markFulfilled(),
+      patientName: provider.request!.patientName,
+      close: provider.markFulfilled,
     );
   }
 
   Future<void> _cancel(BuildContext context) {
-    return _confirmAndClose(
-      context,
-      title: 'Cancel this request?',
-      message:
-          "It will close and can't be reopened. Without an open request, "
-          "donors' phone numbers are hidden again.",
-      confirmLabel: 'Cancel request',
-      successMessage: 'Request cancelled.',
-      close: (provider) => provider.cancel(),
-    );
-  }
-
-  /// Asks first, then closes the request and reports the result.
-  Future<void> _confirmAndClose(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String confirmLabel,
-    required String successMessage,
-    required Future<String?> Function(RequestDetailsProvider) close,
-  }) async {
     final provider = context.read<RequestDetailsProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-
-    final confirmed = await showConfirmDialog(
-      context,
-      title: title,
-      message: message,
-      confirmLabel: confirmLabel,
-    );
-    if (!confirmed) return;
-
-    final error = await close(provider);
-    // The "closed by the seeker" notification is mocked: we just say so.
-    final told = provider.interestedDonors.isEmpty
-        ? ''
-        : " Interested donors were told it's closed.";
-    messenger.showSnackBar(
-      SnackBar(content: Text(error ?? '$successMessage$told')),
-    );
+    return confirmCancelRequest(context, close: provider.cancel);
   }
 }

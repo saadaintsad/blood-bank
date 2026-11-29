@@ -33,7 +33,7 @@ class DonationHistoryProvider extends SafeChangeNotifier {
       _donations = await _repository.getDonations(donorId);
     } catch (_) {
       _donations = const [];
-      _errorMessage = 'Could not load your donations. Please try again.';
+      _errorMessage = "Couldn't load your donations.";
     } finally {
       _isLoading = false;
       notifyListeners();

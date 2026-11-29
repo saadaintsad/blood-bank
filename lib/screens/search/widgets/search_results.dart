@@ -5,8 +5,9 @@ import '../../../models/donor_search_result.dart';
 import '../../../providers/donor_search_provider.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/app_routes.dart';
-import '../../../widgets/app_button.dart';
 import '../../../widgets/donor_card.dart';
+import '../../../widgets/error_panel.dart';
+import '../../../widgets/loading_view.dart';
 import '../../../widgets/message_panel.dart';
 
 /// The lower half of Find Blood. It shows one of five states: a hint
@@ -31,24 +32,12 @@ class SearchResults extends StatelessWidget {
     final search = context.watch<DonorSearchProvider>();
 
     if (search.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const LoadingView();
     }
 
     final error = search.errorMessage;
     if (error != null) {
-      return MessagePanel(
-        icon: Icons.cloud_off_outlined,
-        title: error,
-        action: AppButton(
-          label: 'Try again',
-          icon: Icons.refresh,
-          variant: AppButtonVariant.outlined,
-          onPressed: search.search,
-        ),
-      );
+      return ErrorPanel(message: error, onRetry: search.search);
     }
 
     if (!search.hasSearched) {

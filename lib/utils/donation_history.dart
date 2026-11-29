@@ -7,6 +7,9 @@ import '../models/donor.dart';
 import '../models/enums.dart';
 import 'eligibility.dart';
 
+/// Longest note allowed on a donation added with Add donation.
+const int maxDonationNoteLength = 200;
+
 /// A copy of [donations] with the newest first. Two donations on the same
 /// day keep the order they were added in.
 ///

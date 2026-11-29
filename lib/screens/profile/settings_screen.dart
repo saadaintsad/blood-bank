@@ -10,7 +10,8 @@ import '../../utils/navigation.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/availability_switch_tile.dart';
 import '../../widgets/confirm_dialog.dart';
-import '../../widgets/message_panel.dart';
+import '../../widgets/error_panel.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/section_header.dart';
 import 'widgets/settings_tile.dart';
 
@@ -96,28 +97,12 @@ class SettingsScreen extends StatelessWidget {
     SettingsProvider settings,
   ) {
     if (settings.isLoading) {
-      return const [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
+      return const [LoadingView()];
     }
 
     final error = settings.errorMessage;
     if (error != null) {
-      return [
-        MessagePanel(
-          icon: Icons.cloud_off_outlined,
-          title: error,
-          action: AppButton(
-            label: 'Try again',
-            icon: Icons.refresh,
-            variant: AppButtonVariant.outlined,
-            onPressed: settings.load,
-          ),
-        ),
-      ];
+      return [ErrorPanel(message: error, onRetry: settings.load)];
     }
 
     final textTheme = Theme.of(context).textTheme;

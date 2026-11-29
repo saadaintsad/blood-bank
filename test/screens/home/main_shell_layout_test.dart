@@ -120,7 +120,7 @@ void main() {
       await pumpAt(tester, width, await root(tester, phone: '01700000002'));
       await tapTab(tester, 'Requests');
 
-      expect(find.text('My requests'), findsOneWidget);
+      expect(find.text('My Requests'), findsOneWidget);
       expect(find.text('Open in Dhaka'), findsOneWidget);
       await capture(tester, 'shell_requests_mine_$label');
 

@@ -58,7 +58,7 @@ class _LoginFormState extends State<LoginForm> {
     if (!mounted) return;
 
     final message = success
-        ? 'Logged in as ${auth.currentUser!.name} (demo account)'
+        ? 'Logged in as ${auth.currentUser!.name}.'
         : auth.errorMessage!;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));

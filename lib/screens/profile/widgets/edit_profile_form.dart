@@ -58,7 +58,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppTextField(
-            label: 'Name',
+            label: 'Full name',
             hint: 'Your full name',
             icon: Icons.person_outline,
             initialValue: edit.name,

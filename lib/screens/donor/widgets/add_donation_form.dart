@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../providers/add_donation_provider.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
+import '../../../utils/donation_history.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/date_field.dart';
@@ -76,7 +77,7 @@ class AddDonationForm extends StatelessWidget {
                   hint: 'Anything you want to remember',
                   initialValue: form.note,
                   maxLines: 3,
-                  maxLength: 200,
+                  maxLength: maxDonationNoteLength,
                   textInputAction: TextInputAction.done,
                   onChanged: (value) => form.note = value,
                 ),
@@ -86,9 +87,9 @@ class AddDonationForm extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          'Your total donations and status update straight away. A '
-          'donation in the last few months makes you Yellow (Recently '
-          'donated) until you can give again.',
+          'Your total donations and status update straight away. After a '
+          'recent donation your status shows "Available in X days" until '
+          'you can give again.',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: AppColors.inkMuted),
         ),

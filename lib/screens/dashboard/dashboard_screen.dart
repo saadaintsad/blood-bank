@@ -7,8 +7,8 @@ import '../../providers/main_tab_provider.dart';
 import '../../theme/spacing.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/navigation.dart';
-import '../../widgets/app_button.dart';
-import '../../widgets/message_panel.dart';
+import '../../widgets/error_panel.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/overlap_band.dart';
 import '../../widgets/section_header.dart';
 import 'dashboard_navigation.dart';
@@ -78,24 +78,12 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, DashboardProvider dashboard) {
     if (dashboard.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const LoadingView();
     }
 
     final error = dashboard.errorMessage;
     if (error != null) {
-      return MessagePanel(
-        icon: Icons.cloud_off_outlined,
-        title: error,
-        action: AppButton(
-          label: 'Try again',
-          icon: Icons.refresh,
-          variant: AppButtonVariant.outlined,
-          onPressed: dashboard.load,
-        ),
-      );
+      return ErrorPanel(message: error, onRetry: dashboard.load);
     }
 
     return Column(

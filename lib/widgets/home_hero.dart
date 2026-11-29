@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
+import '../theme/text_styles.dart';
 
 /// The top section of the Home screen.
 ///
@@ -26,12 +27,7 @@ class HomeHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final headlineStyle = textTheme.displaySmall?.copyWith(
-      color: Colors.white,
-      fontSize: 36,
-      height: 1.1,
-      letterSpacing: -0.8,
-    );
+    final headlineStyle = AppTextStyles.heroHeadline;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +48,7 @@ class HomeHero extends StatelessWidget {
               // Second line in soft pink: emphasis by colour, same size.
               Text(
                 'Save Lives.',
-                style: headlineStyle?.copyWith(color: AppColors.primarySoft),
+                style: headlineStyle.copyWith(color: AppColors.primarySoft),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(

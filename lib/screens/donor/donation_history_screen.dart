@@ -7,6 +7,8 @@ import '../../theme/spacing.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/date_format.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/error_panel.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/message_panel.dart';
 import 'widgets/donation_tile.dart';
 
@@ -66,24 +68,12 @@ class DonationHistoryScreen extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, DonationHistoryProvider history) {
     if (history.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const LoadingView();
     }
 
     final error = history.errorMessage;
     if (error != null) {
-      return MessagePanel(
-        icon: Icons.cloud_off_outlined,
-        title: error,
-        action: AppButton(
-          label: 'Try again',
-          icon: Icons.refresh,
-          variant: AppButtonVariant.outlined,
-          onPressed: history.load,
-        ),
-      );
+      return ErrorPanel(message: error, onRetry: history.load);
     }
 
     final donations = history.donations;

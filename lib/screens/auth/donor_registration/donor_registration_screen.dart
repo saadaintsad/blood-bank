@@ -64,7 +64,8 @@ class _RegistrationBodyState extends State<_RegistrationBody> {
     if (!mounted) return;
 
     final message = success
-        ? 'You are registered as a donor · ${registration.startingStatusLabel}'
+        ? "You're registered as a donor. Status: "
+              '${registration.startingStatusLabel}.'
         : auth.errorMessage!;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));

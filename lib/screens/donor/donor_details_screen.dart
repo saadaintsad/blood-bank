@@ -4,11 +4,11 @@ import '../../models/donor_search_result.dart';
 import '../../theme/spacing.dart';
 import '../../widgets/blood_group_badge.dart';
 import '../../widgets/compatible_label.dart';
-import '../../widgets/contact_buttons.dart';
+import '../../widgets/contact_card.dart';
 import '../../widgets/contact_locked_banner.dart';
+import '../../widgets/detail_row.dart';
 import '../../widgets/privacy_note.dart';
 import '../../widgets/status_chip.dart';
-import '../../widgets/detail_row.dart';
 
 /// Everything other users may see about one donor, plus Call / SMS for
 /// viewers with an open blood request.
@@ -95,41 +95,15 @@ class DonorDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           if (phone != null)
-            _ContactCard(phone: phone)
+            ContactCard(
+              title: 'Contact',
+              phone: phone,
+              reason:
+                  'You see this number because you have an open blood request.',
+            )
           else
             const ContactLockedBanner(),
         ],
-      ),
-    );
-  }
-}
-
-/// The donor's number with Call and SMS buttons.
-class _ContactCard extends StatelessWidget {
-  const _ContactCard({required this.phone});
-
-  final String phone;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md + 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Contact', style: textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(phone, style: textTheme.headlineSmall),
-            const SizedBox(height: AppSpacing.md),
-            ContactButtons(phone: phone),
-            const PrivacyNote(
-              'You see this number because you have an open blood request.',
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -9,9 +9,11 @@ import '../../../utils/app_routes.dart';
 import '../../../utils/navigation.dart';
 import '../../../utils/request_rules.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/confirm_dialog.dart';
+import '../../../widgets/error_panel.dart';
+import '../../../widgets/loading_view.dart';
 import '../../../widgets/message_panel.dart';
 import '../../../widgets/request_card.dart';
+import 'close_request_flow.dart';
 
 /// Opens Post Request and reloads My Requests if a request was posted.
 /// Used by the list's empty state and the "+" button in the app bar.
@@ -51,24 +53,12 @@ class MyRequestsList extends StatelessWidget {
     final provider = context.watch<MyRequestsProvider>();
 
     if (provider.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const LoadingView();
     }
 
     final error = provider.errorMessage;
     if (error != null) {
-      return MessagePanel(
-        icon: Icons.cloud_off_outlined,
-        title: error,
-        action: AppButton(
-          label: 'Try again',
-          icon: Icons.refresh,
-          variant: AppButtonVariant.outlined,
-          onPressed: provider.load,
-        ),
-      );
+      return ErrorPanel(message: error, onRetry: provider.load);
     }
 
     final requests = provider.requests;
@@ -97,8 +87,8 @@ class MyRequestsList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Open requests close by themselves 48 hours after the required '
-          'date.',
+          'Open requests close by themselves $requestExpiryHours hours after '
+          'the required date.',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: AppColors.inkMuted),
         ),
@@ -140,52 +130,19 @@ class MyRequestsList extends StatelessWidget {
   }
 
   Future<void> _markFulfilled(BuildContext context, BloodRequest request) {
-    return _confirmAndClose(
+    final provider = context.read<MyRequestsProvider>();
+    return confirmMarkFulfilled(
       context,
-      title: 'Mark as fulfilled?',
-      message:
-          'Glad you found blood for ${request.patientName}. The request '
-          "will close and can't be reopened.",
-      confirmLabel: 'Mark Fulfilled',
-      successMessage: 'Request marked Fulfilled.',
-      close: (provider) => provider.markFulfilled(request.id),
+      patientName: request.patientName,
+      close: () => provider.markFulfilled(request.id),
     );
   }
 
   Future<void> _cancel(BuildContext context, BloodRequest request) {
-    return _confirmAndClose(
-      context,
-      title: 'Cancel this request?',
-      message:
-          "It will close and can't be reopened. Without an open "
-          "request, donors' phone numbers are hidden again.",
-      confirmLabel: 'Cancel request',
-      successMessage: 'Request cancelled.',
-      close: (provider) => provider.cancel(request.id),
-    );
-  }
-
-  /// Asks first, then closes the request and reports the result.
-  Future<void> _confirmAndClose(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String confirmLabel,
-    required String successMessage,
-    required Future<String?> Function(MyRequestsProvider) close,
-  }) async {
     final provider = context.read<MyRequestsProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-
-    final confirmed = await showConfirmDialog(
+    return confirmCancelRequest(
       context,
-      title: title,
-      message: message,
-      confirmLabel: confirmLabel,
+      close: () => provider.cancel(request.id),
     );
-    if (!confirmed) return;
-
-    final error = await close(provider);
-    messenger.showSnackBar(SnackBar(content: Text(error ?? successMessage)));
   }
 }

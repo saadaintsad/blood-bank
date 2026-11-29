@@ -146,7 +146,7 @@ class RequestDetailsProvider extends SafeChangeNotifier {
       }
     } catch (_) {
       _request = null;
-      _errorMessage = 'Could not load this request. Please try again.';
+      _errorMessage = "Couldn't load this request.";
     } finally {
       _isLoading = false;
       notifyListeners();

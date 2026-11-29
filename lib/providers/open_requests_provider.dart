@@ -64,7 +64,7 @@ class OpenRequestsProvider extends SafeChangeNotifier {
       _requests = sortOpenRequests(requests, profile.bloodGroup);
     } catch (_) {
       _requests = const [];
-      _errorMessage = 'Could not load open requests. Please try again.';
+      _errorMessage = "Couldn't load open requests.";
     } finally {
       _isLoading = false;
       notifyListeners();

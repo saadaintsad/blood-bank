@@ -21,7 +21,7 @@ class AppTheme {
       primaryContainer: AppColors.primarySoft,
       onPrimaryContainer: AppColors.primaryDark,
       secondary: AppColors.ink,
-      onSecondary: Colors.white,
+      onSecondary: AppColors.onDark,
       surface: AppColors.surface,
       onSurface: AppColors.ink,
       onSurfaceVariant: AppColors.inkMuted,
@@ -166,7 +166,9 @@ class AppTheme {
 
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.onDark,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
 

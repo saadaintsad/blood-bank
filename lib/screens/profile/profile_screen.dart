@@ -79,7 +79,7 @@ class ProfileScreen extends StatelessWidget {
       children: [
         ProfileDetailRow(
           icon: Icons.person_outline,
-          label: 'Name',
+          label: 'Full name',
           value: Text(user.name),
         ),
         ProfileDetailRow(
@@ -89,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
           // The visibility rule from the requirements applies to donors.
           visibility: isDonor
               ? 'Shown only to users with an open blood request, while '
-                    'you are Available or Recently donated'
+                    'you are available or waiting to donate again'
               : null,
           lockedReason:
               'This is your login. Changing it needs SMS verification, '

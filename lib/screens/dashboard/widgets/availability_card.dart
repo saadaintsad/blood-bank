@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/enums.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
+import '../../../utils/donate_question_rules.dart';
 import '../../../widgets/availability_switch_tile.dart';
 import '../../../widgets/status_chip.dart';
 
@@ -63,7 +64,8 @@ class AvailabilityCard extends StatelessWidget {
     final explanation =
         isHiddenUntilAnswered && status != DonorStatus.notAvailable
         ? "For now you're hidden from Find Blood, until you answer "
-              '"Did you donate?" above (at most 24 hours).'
+              '"Did you donate?" above (at most '
+              '${answerFallbackPeriod.inHours} hours).'
         : usualExplanation;
 
     return Card(

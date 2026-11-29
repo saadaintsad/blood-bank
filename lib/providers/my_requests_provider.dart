@@ -51,7 +51,7 @@ class MyRequestsProvider extends SafeChangeNotifier {
       _requests = await _repository.getMyRequests(userId);
     } catch (_) {
       _requests = const [];
-      _errorMessage = 'Could not load your requests. Please try again.';
+      _errorMessage = "Couldn't load your requests.";
     } finally {
       _isLoading = false;
       notifyListeners();

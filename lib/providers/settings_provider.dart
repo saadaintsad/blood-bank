@@ -46,7 +46,7 @@ class SettingsProvider extends SafeChangeNotifier {
     try {
       _profile = await _donorRepository.getProfile(userId);
     } catch (_) {
-      _errorMessage = 'Could not load your settings. Please try again.';
+      _errorMessage = "Couldn't load your settings.";
     } finally {
       _isLoading = false;
       notifyListeners();

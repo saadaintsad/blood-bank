@@ -155,7 +155,7 @@ class DonorSearchProvider extends SafeChangeNotifier {
     } catch (_) {
       _results = const [];
       _phonesByDonorId = const {};
-      _errorMessage = 'Could not load donors. Please try again.';
+      _errorMessage = "Couldn't load donors.";
     } finally {
       _hasSearched = true;
       _isLoading = false;

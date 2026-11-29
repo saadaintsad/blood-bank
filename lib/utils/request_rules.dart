@@ -21,6 +21,10 @@ const int maxDaysAhead = 30;
 /// Longest note allowed on a request.
 const int maxNotesLength = 200;
 
+/// An Open request closes by itself this many hours after its required
+/// date. [expiresAt] does the date maths; this number is for the wording.
+const int requestExpiryHours = 48;
+
 /// Shown when a user tries to post while they already have
 /// [maxOpenRequests] open.
 const String openRequestLimitMessage =

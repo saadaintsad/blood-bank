@@ -4,6 +4,7 @@ import '../../../models/donate_question.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/date_format.dart';
+import '../../../utils/donate_question_rules.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/blood_group_badge.dart';
 
@@ -78,8 +79,9 @@ class DonateQuestionCard extends StatelessWidget {
               isPastFallback
                   ? "You're back to your usual status. If you did donate, "
                         'you can still tap Yes.'
-                  : "Until you answer (or for 24 hours), you're hidden "
-                        "from Find Blood and can't respond to other "
+                  : 'Until you answer (or for '
+                        "${answerFallbackPeriod.inHours} hours), you're "
+                        "hidden from Find Blood and can't respond to other "
                         'requests.',
               style: textTheme.bodySmall,
             ),

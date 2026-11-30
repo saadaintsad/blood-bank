@@ -169,12 +169,21 @@ class DonorSearchProvider extends SafeChangeNotifier {
     List<DonorSearchResult> results,
   ) async {
     final phones = await Future.wait([
-      for (final donor in results)
-        _donorRepository.getDonorPhone(donor.donorId, viewerId: viewerId),
+      for (final donor in results) _phoneOrNull(donor.donorId),
     ]);
     return {
       for (var i = 0; i < results.length; i++)
         if (phones[i] != null) results[i].donorId: phones[i]!,
     };
+  }
+
+  /// One donor's number, or null if it may not be shown or couldn't be
+  /// loaded. Not fatal: the donor still shows, just without Call and SMS.
+  Future<String?> _phoneOrNull(String donorId) async {
+    try {
+      return await _donorRepository.getDonorPhone(donorId, viewerId: viewerId);
+    } catch (_) {
+      return null;
+    }
   }
 }

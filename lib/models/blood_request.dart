@@ -15,8 +15,8 @@ class BloodRequest {
     required this.hospital,
     required this.district,
     required this.requiredDate,
-    required this.contactPhone,
     required this.createdAt,
+    this.contactPhone,
     this.notes,
     this.status = RequestStatus.open,
   });
@@ -42,8 +42,10 @@ class BloodRequest {
   /// The day the blood is needed (no time of day).
   final DateTime requiredDate;
 
-  /// The seeker's number, as 01XXXXXXXXX.
-  final String contactPhone;
+  /// The seeker's number, as 01XXXXXXXXX. Only the mock data fills it
+  /// in: Supabase never sends it with the request, so screens always ask
+  /// RequestRepository.getSeekerPhone, which checks who is asking.
+  final String? contactPhone;
 
   /// When it was posted. Lists show the newest first.
   final DateTime createdAt;

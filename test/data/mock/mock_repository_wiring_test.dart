@@ -5,6 +5,7 @@ import 'package:bloodbank/data/mock/mock_request_repository.dart';
 import 'package:bloodbank/data/mock/mock_store.dart';
 import 'package:bloodbank/models/donor.dart';
 import 'package:bloodbank/models/enums.dart';
+import 'package:bloodbank/models/new_blood_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// In Supabase mode, requests and interests are mock but donor profiles
@@ -86,6 +87,49 @@ void main() {
       store.donationsById.values.where((d) => d.donorId == realDonorId),
       isEmpty,
     );
+  });
+
+  test('requests are read through the given RequestRepository', () async {
+    // A request that exists only in the "Supabase" store.
+    final remoteRequests = MockRequestRepository(remote, delay: Duration.zero);
+    final realRequest = await remoteRequests.createRequest(
+      NewBloodRequest(
+        ownerId: 'user-1',
+        patientName: 'Test Patient',
+        bloodGroup: 'O+',
+        unitsNeeded: 1,
+        hospital: 'Test Hospital',
+        district: 'Dhaka',
+        requiredDate: DateTime(2026, 11, 29),
+        contactPhone: '01700000001',
+      ),
+    );
+    expect(store.requestsById.containsKey(realRequest.id), isFalse);
+
+    final mixed = MockInterestRepository(
+      store,
+      delay: Duration.zero,
+      requests: remoteRequests,
+      donors: MockDonorRepository(remote, delay: Duration.zero),
+      donations: remoteDonations,
+    );
+    final response = await mixed.expressInterest(
+      realRequest.id,
+      donorId: realDonorId,
+    );
+
+    // The response itself is kept in the mock store.
+    expect(store.responsesById[response.id]?.requestId, realRequest.id);
+  });
+
+  test('applyRequestClosed ends the 3-hour window when Cancelled', () async {
+    await interests.expressInterest('request-1', donorId: realDonorId);
+    expect(await interests.getActiveResponse(realDonorId), isNotNull);
+
+    // What SupabaseRequestRepository calls after closing a real request.
+    store.applyRequestClosed('request-1', RequestStatus.cancelled);
+
+    expect(await interests.getActiveResponse(realDonorId), isNull);
   });
 
   test('the seeker phone check asks the given DonorRepository', () async {

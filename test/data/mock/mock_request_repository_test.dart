@@ -268,6 +268,20 @@ void main() {
       );
     });
 
+    test("the seeker's phone is hidden once the request closes", () async {
+      // request-3 is already Fulfilled.
+      expect(
+        await repository.getSeekerPhone('request-3', viewerId: 'user-2'),
+        isNull,
+      );
+      // request-1 is required 29 Nov, so it expires at 2 Dec 00:00.
+      store.now = DateTime(2026, 12, 2);
+      expect(
+        await repository.getSeekerPhone('request-1', viewerId: 'user-2'),
+        isNull,
+      );
+    });
+
     test('getRequest finds a request by id', () async {
       expect((await repository.getRequest('request-1'))?.bloodGroup, 'B+');
       expect(await repository.getRequest('request-999'), isNull);

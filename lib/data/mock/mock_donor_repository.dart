@@ -110,10 +110,15 @@ class MockDonorRepository implements DonorRepository {
   }) async {
     await Future.delayed(delay);
 
-    // The same checks the Supabase RLS rule will make.
-    if (!_store.hasOpenRequest(viewerId)) return null;
+    // The same checks as get_donor_phone() in the requests migration:
+    // the viewer has a live request this donor's group can give to, and
+    // the donor is not Red.
     final profile = _store.donorProfilesByUserId[donorId];
     if (profile == null) return null;
+    final canHelp = _store
+        .liveRequestsOf(viewerId)
+        .any((request) => canDonateTo(profile.bloodGroup, request.bloodGroup));
+    if (!canHelp) return null;
     final status = currentStatus(
       profile.status,
       profile.lastDonationDate,

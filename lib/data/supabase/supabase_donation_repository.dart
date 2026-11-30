@@ -55,13 +55,14 @@ class SupabaseDonationRepository implements DonationRepository {
     String? place,
     String? requestId,
   }) {
-    // requestId is a mock request id for now, so it isn't saved. The
-    // requests step adds a real link to the requests table.
+    // In Supabase mode requests are real, so requestId is the id of a
+    // row in blood_requests and is saved as a link to it.
     return _insert(
       donorId: donorId,
       date: date,
       source: DonationSource.interest,
       place: place,
+      requestId: requestId,
     );
   }
 
@@ -71,6 +72,7 @@ class SupabaseDonationRepository implements DonationRepository {
     required DonationSource source,
     String? place,
     String? note,
+    String? requestId,
   }) {
     return _guard(() async {
       // Same check as the mock and the database, so the message matches.
@@ -86,6 +88,7 @@ class SupabaseDonationRepository implements DonationRepository {
               'source': source.name,
               'place': _blankToNull(place),
               'note': _blankToNull(note),
+              'request_id': requestId,
             })
             .select(donationColumns)
             .single();

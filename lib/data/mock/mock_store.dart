@@ -164,4 +164,30 @@ class MockStore {
 
   /// True when [userId] has at least one open blood request.
   bool hasOpenRequest(String userId) => liveRequestsOf(userId).isNotEmpty;
+
+  /// What closing request [requestId] means for the donors who tapped
+  /// "I'm Interested" ("Request closes early" in docs/requirements.md).
+  /// The "This request was closed by the seeker" notification is mocked.
+  ///
+  /// MockRequestRepository calls this when it closes a request. In
+  /// Supabase mode the request is closed in the database, but responses
+  /// still live here, so SupabaseRequestRepository calls it too (see
+  /// main.dart) until the interests step moves responses to the server.
+  void applyRequestClosed(String requestId, RequestStatus status) {
+    final responses = responsesById.values
+        .where((response) => response.requestId == requestId)
+        .toList();
+    for (final response in responses) {
+      final updated = status == RequestStatus.cancelled
+          // Cancelled: back to their previous status (visible) at once.
+          ? response.copyWith(endedEarlyAt: now)
+          // Fulfilled: ask "Did you donate?" now, unless already due.
+          : response.copyWith(
+              askDonatedAt: response.askDonatedAt.isAfter(now)
+                  ? now
+                  : response.askDonatedAt,
+            );
+      responsesById[response.id] = updated;
+    }
+  }
 }

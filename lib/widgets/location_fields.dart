@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/spacing.dart';
 import '../utils/constants.dart';
+import '../utils/field_limits.dart';
 import '../utils/validators.dart';
 import 'app_text_field.dart';
 import 'labelled_field.dart';
@@ -63,6 +64,7 @@ class LocationFields extends StatelessWidget {
           hint: 'Road, block or a landmark',
           icon: Icons.signpost_outlined,
           initialValue: extraLocationDetails,
+          maxLength: maxExtraLocationLength,
           onChanged: onExtraChanged,
           textInputAction: TextInputAction.done,
         ),
@@ -108,6 +110,7 @@ class LocationFields extends StatelessWidget {
       hint: 'Area or neighbourhood',
       icon: Icons.place_outlined,
       initialValue: area,
+      maxLength: maxAreaLength,
       onChanged: onAreaChanged,
       validator: (value) => Validators.requiredField(value, fieldName: 'Area'),
     );

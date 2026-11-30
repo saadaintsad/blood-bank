@@ -4,8 +4,8 @@ import '../../models/new_blood_request.dart';
 
 /// What the app needs to post, read and close blood requests.
 ///
-/// MockRequestRepository implements it for now; a Supabase version comes
-/// later.
+/// MockRequestRepository keeps requests in memory (mock mode and tests);
+/// SupabaseRequestRepository stores them in the `blood_requests` table.
 abstract class RequestRepository {
   /// [userId]'s requests that are Open right now (not expired), newest
   /// posted first.
@@ -28,7 +28,8 @@ abstract class RequestRepository {
 
   /// The seeker's contact number on request [requestId], or null when
   /// [viewerId] may not see it. Only donors may ("Seeker's contact phone"
-  /// in docs/requirements.md); Supabase will check this with RLS.
+  /// in docs/requirements.md), and only while the request is Open. The
+  /// database function get_seeker_phone() checks this.
   Future<String?> getSeekerPhone(String requestId, {required String viewerId});
 
   /// When [userId] last sent an Emergency Alert, or null if never.
@@ -40,7 +41,7 @@ abstract class RequestRepository {
   ///
   /// Throws [RequestException] unless [userId] owns the request, it is
   /// still Open, and they have not sent one in the last 15 days. The
-  /// server will enforce the 15-day limit too.
+  /// database enforces the 15-day limit too (send_emergency_alert()).
   Future<DateTime> sendEmergencyAlert(
     String requestId, {
     required String userId,
@@ -49,9 +50,9 @@ abstract class RequestRepository {
   /// Posts a new request. It goes live as Open straight away.
   ///
   /// Throws [RequestException] if the owner already has the maximum number
-  /// of open requests, or the required date is in the past. Supabase will
-  /// check both in the database too, so the rules hold even if the app is
-  /// bypassed.
+  /// of open requests, or the required date is in the past or more than
+  /// 30 days ahead. The database checks these too, so the rules hold
+  /// even if the app is bypassed.
   Future<BloodRequest> createRequest(NewBloodRequest draft);
 
   /// Marks request [requestId] Fulfilled or Cancelled and returns it.

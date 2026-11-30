@@ -71,9 +71,12 @@ class MockRequestRepository implements RequestRepository {
     required String viewerId,
   }) async {
     await Future.delayed(delay);
-    // The same check the Supabase RLS rule will make: donors only.
+    // The same checks as get_seeker_phone() in the requests migration:
+    // donors only, and only while the request is live.
+    final request = _store.requestsById[requestId];
+    if (request == null || !isLive(request, _store.now)) return null;
     if (await _donors.getProfile(viewerId) == null) return null;
-    return _store.requestsById[requestId]?.contactPhone;
+    return request.contactPhone;
   }
 
   @override
@@ -122,8 +125,8 @@ class MockRequestRepository implements RequestRepository {
   Future<BloodRequest> createRequest(NewBloodRequest draft) async {
     await Future.delayed(delay);
 
-    // The same two checks the Supabase database will make, so the rules
-    // hold even if a screen forgets to check first.
+    // The same checks the Supabase database makes, so the rules hold
+    // even if a screen forgets to check first.
     if (_store.liveRequestsOf(draft.ownerId).length >= maxOpenRequests) {
       throw const RequestException(openRequestLimitMessage);
     }
@@ -177,30 +180,8 @@ class MockRequestRepository implements RequestRepository {
 
     final closed = request.copyWith(status: status);
     _store.requestsById[requestId] = closed;
-    _updateResponsesAfterClosing(requestId, status);
+    _store.applyRequestClosed(requestId, status);
     return closed;
-  }
-
-  /// What closing a request means for the donors who tapped "I'm
-  /// Interested" ("Request closes early" in docs/requirements.md). The
-  /// "This request was closed by the seeker" notification is mocked.
-  void _updateResponsesAfterClosing(String requestId, RequestStatus status) {
-    final now = _store.now;
-    final responses = _store.responsesById.values
-        .where((response) => response.requestId == requestId)
-        .toList();
-    for (final response in responses) {
-      final updated = status == RequestStatus.cancelled
-          // Cancelled: back to their previous status (visible) at once.
-          ? response.copyWith(endedEarlyAt: now)
-          // Fulfilled: ask "Did you donate?" now, unless already due.
-          : response.copyWith(
-              askDonatedAt: response.askDonatedAt.isAfter(now)
-                  ? now
-                  : response.askDonatedAt,
-            );
-      _store.responsesById[response.id] = updated;
-    }
   }
 
   /// Sorts by the time each request was posted, newest first.

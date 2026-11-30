@@ -72,6 +72,7 @@ class _PostRequestFormState extends State<PostRequestForm> {
                 hint: 'Full name of the patient',
                 icon: Icons.person_outline,
                 initialValue: post.patientName,
+                maxLength: maxPatientNameLength,
                 keyboardType: TextInputType.name,
                 onChanged: (value) => post.patientName = value,
                 validator: (value) =>
@@ -107,6 +108,7 @@ class _PostRequestFormState extends State<PostRequestForm> {
                 hint: 'Hospital name',
                 icon: Icons.local_hospital_outlined,
                 initialValue: post.hospital,
+                maxLength: maxHospitalLength,
                 onChanged: (value) => post.hospital = value,
                 validator: (value) =>
                     Validators.requiredField(value, fieldName: 'Hospital'),

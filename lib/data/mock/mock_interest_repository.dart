@@ -8,28 +8,35 @@ import '../../utils/request_rules.dart';
 import '../repositories/donation_repository.dart';
 import '../repositories/donor_repository.dart';
 import '../repositories/interest_repository.dart';
+import '../repositories/request_repository.dart';
 import 'mock_donation_repository.dart';
 import 'mock_donor_repository.dart';
+import 'mock_request_repository.dart';
 import 'mock_store.dart';
 
 /// Records "I'm Interested" responses in a [MockStore]. No network calls.
 ///
-/// Responses and requests are always mock. Donor profiles and donations
-/// come from [DonorRepository] and [DonationRepository] instead of the
-/// store, so in Supabase mode a real donor can respond to the sample
-/// requests and a "Yes" is saved to their real history. Leave [donors]
-/// and [donations] out (as tests do) to use mocks on the same store.
+/// Responses are always mock. Requests, donor profiles and donations come
+/// from [RequestRepository], [DonorRepository] and [DonationRepository]
+/// instead of the store, so in Supabase mode a real donor can respond to
+/// a real request and a "Yes" is saved to their real history. Leave
+/// [requests], [donors] and [donations] out (as tests do) to use mocks on
+/// the same store.
 class MockInterestRepository implements InterestRepository {
   MockInterestRepository(
     this._store, {
     this.delay = const Duration(milliseconds: 400),
+    RequestRepository? requests,
     DonorRepository? donors,
     DonationRepository? donations,
-  }) : _donors = donors ?? MockDonorRepository(_store, delay: Duration.zero),
+  }) : _requests =
+           requests ?? MockRequestRepository(_store, delay: Duration.zero),
+       _donors = donors ?? MockDonorRepository(_store, delay: Duration.zero),
        _donations =
            donations ?? MockDonationRepository(_store, delay: Duration.zero);
 
   final MockStore _store;
+  final RequestRepository _requests;
   final DonorRepository _donors;
   final DonationRepository _donations;
 
@@ -45,7 +52,7 @@ class MockInterestRepository implements InterestRepository {
     final now = _store.now;
 
     // The same checks the server will make, in order.
-    final request = _store.requestsById[requestId];
+    final request = await _requests.getRequest(requestId);
     if (request == null || !isLive(request, now)) {
       throw const InterestException('This request is no longer open.');
     }
@@ -107,9 +114,10 @@ class MockInterestRepository implements InterestRepository {
     await Future.delayed(delay);
 
     // Only the seeker who posted the request sees who responded. Names
-    // and numbers come from the store, so this lists mock donors only;
-    // the requests step moves it to the server.
-    final request = _store.requestsById[requestId];
+    // and numbers come from the store, so this lists mock donors only:
+    // in Supabase mode the list stays empty until the interests step
+    // moves responses to the server.
+    final request = await _requests.getRequest(requestId);
     if (request == null || request.ownerId != viewerId) return const [];
 
     final responses =
@@ -152,7 +160,7 @@ class MockInterestRepository implements InterestRepository {
 
     final questions = <DonateQuestion>[];
     for (final response in responses) {
-      final request = _store.requestsById[response.requestId];
+      final request = await _requests.getRequest(response.requestId);
       if (request == null) continue;
       questions.add(DonateQuestion(response: response, request: request));
     }
@@ -182,12 +190,13 @@ class MockInterestRepository implements InterestRepository {
     if (donated) {
       final dateError = donationDateError(donationDate, now);
       if (dateError != null) throw InterestException(dateError);
+      final request = await _requests.getRequest(response.requestId);
       try {
         await _donations.recordInterestDonation(
           donorId: donorId,
           date: donationDate!,
           // The request's hospital, so the history shows where.
-          place: _store.requestsById[response.requestId]?.hospital,
+          place: request?.hospital,
           requestId: response.requestId,
         );
       } on DonationException catch (error) {

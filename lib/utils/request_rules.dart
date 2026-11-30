@@ -21,6 +21,12 @@ const int maxDaysAhead = 30;
 /// Longest note allowed on a request.
 const int maxNotesLength = 200;
 
+/// Longest patient name and hospital name. These, the units range, the
+/// notes length, [maxDaysAhead] and [maxOpenRequests] match the checks in
+/// supabase/migrations/20261202000000_requests.sql: change both together.
+const int maxPatientNameLength = 100;
+const int maxHospitalLength = 200;
+
 /// An Open request closes by itself this many hours after its required
 /// date. [expiresAt] does the date maths; this number is for the wording.
 const int requestExpiryHours = 48;
@@ -33,11 +39,19 @@ const String openRequestLimitMessage =
 
 /// An error message for the required date, or null when it is fine.
 ///
-/// Today is allowed (blood is often needed the same day); yesterday is not.
+/// Today is allowed (blood is often needed the same day); yesterday is not,
+/// and neither is anything more than [maxDaysAhead] days ahead. The
+/// wording matches the database's, so the user sees the same message
+/// whichever one catches it.
 String? requiredDateError(DateTime? date, DateTime today) {
   if (date == null) return 'Choose the date the blood is needed';
-  if (dateOnly(date).isBefore(dateOnly(today))) {
+  final day = dateOnly(today);
+  if (dateOnly(date).isBefore(day)) {
     return "The required date can't be in the past";
+  }
+  final lastDay = DateTime(day.year, day.month, day.day + maxDaysAhead);
+  if (dateOnly(date).isAfter(lastDay)) {
+    return 'The required date can be at most $maxDaysAhead days ahead';
   }
   return null;
 }

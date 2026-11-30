@@ -60,7 +60,9 @@ class AppTextField extends StatefulWidget {
   /// More than 1 makes a taller box for longer text, such as notes.
   final int maxLines;
 
-  /// When set, shows a "12/200" counter and stops typing at the limit.
+  /// When set, stops typing at the limit. Multi-line fields (notes) also
+  /// show a "12/200" counter; single-line fields don't, because names and
+  /// places rarely come close and the counter would only add clutter.
   final int? maxLength;
 
   @override
@@ -103,6 +105,8 @@ class _AppTextFieldState extends State<AppTextField> {
           style: textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: widget.hint,
+            // An empty counter text hides the counter; null shows it.
+            counterText: widget.maxLines > 1 ? null : '',
             prefixIcon: widget.icon == null ? null : Icon(widget.icon),
             suffixIcon: widget.isPassword ? _buildEyeButton() : null,
           ),

@@ -129,6 +129,19 @@ void main() {
     expect(donation.requestId, isNull);
   });
 
+  test('a donation row keeps the request it was for', () {
+    final donation = donationFromRow({
+      'id': 'd2',
+      'donor_id': 'abc',
+      'donated_on': '2026-11-01',
+      'source': 'interest',
+      'place': null,
+      'note': null,
+      'request_id': 'req-1',
+    });
+    expect(donation.requestId, 'req-1');
+  });
+
   group('search_donors row', () {
     Map<String, dynamic> row(String status, int days) => {
       'donor_id': 'abc',

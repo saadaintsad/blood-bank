@@ -37,6 +37,7 @@ class ReddifyApp extends StatefulWidget {
     this.authRepositoryBuilder,
     this.donorRepositoryBuilder,
     this.donationRepositoryBuilder,
+    this.requestRepositoryBuilder,
   });
 
   /// Makes the AuthRepository. main.dart passes a Supabase one when
@@ -51,6 +52,11 @@ class ReddifyApp extends StatefulWidget {
   /// Makes the DonationRepository, like [authRepositoryBuilder].
   final DonationRepository Function(MockStore store)? donationRepositoryBuilder;
 
+  /// Makes the RequestRepository, like [authRepositoryBuilder]. The
+  /// Supabase version uses the store only to update the mock "I'm
+  /// Interested" responses when a request is closed.
+  final RequestRepository Function(MockStore store)? requestRepositoryBuilder;
+
   @override
   State<ReddifyApp> createState() => _ReddifyAppState();
 }
@@ -62,8 +68,8 @@ class _ReddifyAppState extends State<ReddifyApp> {
   // profile saved by one is seen by the others.
   final MockStore _store = MockStore();
 
-  // Supabase or mock accounts, donor profiles and donations; see
-  // BackendConfig. Requests and interests are still mock-only.
+  // Supabase or mock accounts, donor profiles, donations and requests;
+  // see BackendConfig. "I'm Interested" responses are still mock-only.
   AuthRepository _createAuthRepository() {
     final builder = widget.authRepositoryBuilder;
     return builder == null ? MockAuthRepository(_store) : builder(_store);
@@ -79,6 +85,15 @@ class _ReddifyAppState extends State<ReddifyApp> {
     return builder == null ? MockDonationRepository(_store) : builder(_store);
   }
 
+  // The mock needs to ask the app's DonorRepository whether a viewer is
+  // a donor (for the seeker's phone), so it is passed in.
+  RequestRepository _createRequestRepository(DonorRepository donors) {
+    final builder = widget.requestRepositoryBuilder;
+    return builder == null
+        ? MockRequestRepository(_store, donors: donors)
+        : builder(_store);
+  }
+
   @override
   Widget build(BuildContext context) {
     // MultiProvider puts several providers above the whole app. Any screen
@@ -91,18 +106,18 @@ class _ReddifyAppState extends State<ReddifyApp> {
         Provider<DonationRepository>(
           create: (_) => _createDonationRepository(),
         ),
-        // The request and interest mocks ask the two repositories above
-        // about donor profiles and donations, so they also work with real
-        // Supabase donors. context.read finds providers listed earlier.
+        // context.read finds providers listed earlier.
         Provider<RequestRepository>(
-          create: (context) => MockRequestRepository(
-            _store,
-            donors: context.read<DonorRepository>(),
-          ),
+          create: (context) =>
+              _createRequestRepository(context.read<DonorRepository>()),
         ),
+        // The interest mock asks the three repositories above about
+        // requests, donor profiles and donations, so in Supabase mode a
+        // real donor can respond to a real request.
         Provider<InterestRepository>(
           create: (context) => MockInterestRepository(
             _store,
+            requests: context.read<RequestRepository>(),
             donors: context.read<DonorRepository>(),
             donations: context.read<DonationRepository>(),
           ),

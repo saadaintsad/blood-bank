@@ -20,7 +20,8 @@ const String donorProfileColumns =
     'last_donation_date';
 
 /// The columns the app reads from `donations`.
-const String donationColumns = 'id, donor_id, donated_on, source, place, note';
+const String donationColumns =
+    'id, donor_id, donated_on, source, place, note, request_id';
 
 /// A date as Postgres `date` text, e.g. 2026-11-30. The time of day is
 /// dropped.
@@ -100,8 +101,8 @@ Map<String, dynamic> donorProfileInsertRow(DonorProfile profile) {
   };
 }
 
-/// A `donations` row as a [Donation]. The request link is not stored yet
-/// (it comes with the requests step), so requestId is null.
+/// A `donations` row as a [Donation]. request_id is set only on donations
+/// recorded through "I'm Interested".
 Donation donationFromRow(Map<String, dynamic> row) {
   return Donation(
     id: row['id'] as String,
@@ -110,6 +111,7 @@ Donation donationFromRow(Map<String, dynamic> row) {
     source: donationSourceFromSql(row['source'] as String),
     place: row['place'] as String?,
     note: row['note'] as String?,
+    requestId: row['request_id'] as String?,
   );
 }
 

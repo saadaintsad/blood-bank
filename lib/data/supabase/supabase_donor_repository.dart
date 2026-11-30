@@ -90,10 +90,17 @@ class SupabaseDonorRepository implements DonorRepository {
   Future<String?> getDonorPhone(
     String donorId, {
     required String viewerId,
-  }) async {
-    // Phone numbers stay hidden until the requests step, which adds the
-    // `donor_contacts` table and its "open request" rule.
-    return null;
+  }) {
+    return _guard(() async {
+      // The database function decides: the number comes back only while
+      // the viewer has a live request this donor can give to and the
+      // donor is not Red; otherwise null. The phone column itself can't
+      // be read by other users.
+      return _client.rpc<String?>(
+        'get_donor_phone',
+        params: {'p_donor_id': donorId},
+      );
+    });
   }
 
   @override

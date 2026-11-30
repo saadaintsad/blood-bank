@@ -50,6 +50,15 @@ void main() {
     test('a future date is allowed', () {
       expect(requiredDateError(DateTime(2026, 12, 5), today), isNull);
     });
+
+    test('30 days ahead is allowed, 31 is not', () {
+      // 28 Nov + 30 days = 28 Dec.
+      expect(requiredDateError(DateTime(2026, 12, 28), today), isNull);
+      expect(
+        requiredDateError(DateTime(2026, 12, 29), today),
+        'The required date can be at most 30 days ahead',
+      );
+    });
   });
 
   group('expiry', () {

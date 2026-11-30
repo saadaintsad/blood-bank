@@ -6,13 +6,15 @@ import 'data/backend_config.dart';
 import 'data/supabase/supabase_auth_repository.dart';
 import 'data/supabase/supabase_donation_repository.dart';
 import 'data/supabase/supabase_donor_repository.dart';
+import 'data/supabase/supabase_request_repository.dart';
 
 /// Entry point: Flutter starts here and shows ReddifyApp.
 ///
 /// With `--dart-define-from-file=env.json` (the "Supabase" launch
-/// configuration) accounts, donor profiles and donations are stored in
-/// Supabase; requests and interests are still mock. Without it the whole
-/// app runs on mock data. See data/backend_config.dart.
+/// configuration) accounts, donor profiles, donations and blood requests
+/// are stored in Supabase; "I'm Interested" responses are still mock.
+/// Without it the whole app runs on mock data. See
+/// data/backend_config.dart.
 Future<void> main() async {
   const config = BackendConfig.fromEnvironment;
 
@@ -36,6 +38,12 @@ Future<void> main() async {
       authRepositoryBuilder: (_) => SupabaseAuthRepository(client),
       donorRepositoryBuilder: (_) => SupabaseDonorRepository(client),
       donationRepositoryBuilder: (_) => SupabaseDonationRepository(client),
+      // Closing a real request also updates the mock responses to it
+      // (MockStore.applyRequestClosed), until responses move to Supabase.
+      requestRepositoryBuilder: (store) => SupabaseRequestRepository(
+        client,
+        onRequestClosed: store.applyRequestClosed,
+      ),
     ),
   );
 }

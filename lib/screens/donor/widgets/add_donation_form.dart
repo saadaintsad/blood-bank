@@ -5,6 +5,7 @@ import '../../../providers/add_donation_provider.dart';
 import '../../../theme/colors.dart';
 import '../../../theme/spacing.dart';
 import '../../../utils/donation_history.dart';
+import '../../../utils/field_limits.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
 import '../../../widgets/date_field.dart';
@@ -69,6 +70,7 @@ class AddDonationForm extends StatelessWidget {
                   hint: 'e.g. Sample Hospital',
                   icon: Icons.local_hospital_outlined,
                   initialValue: form.place,
+                  maxLength: maxPlaceLength,
                   onChanged: (value) => form.place = value,
                 ),
                 gap,

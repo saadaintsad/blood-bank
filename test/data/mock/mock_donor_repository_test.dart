@@ -136,6 +136,15 @@ void main() {
       expect(phone, '01700000101');
     });
 
+    test('stays hidden when the donor can\'t give to the request', () async {
+      // Arif is A+ and Green; Sample Requester's open request is B+.
+      final phone = await repository.getDonorPhone(
+        'donor-5',
+        viewerId: requesterId,
+      );
+      expect(phone, isNull);
+    });
+
     test('stays hidden for a Red donor, even with a request', () async {
       final phone = await repository.getDonorPhone(
         'donor-13',

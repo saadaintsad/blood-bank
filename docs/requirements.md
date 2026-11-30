@@ -118,7 +118,7 @@ Any logged-in user can search donors, but phone numbers appear only while the us
 - **Without an open request:** search shows no phone numbers.
 - **With an open request:** donor details show the phone number with Call and SMS buttons (`url_launcher`). The request's blood group and district pre-fill the filters.
 - **After the request closes** (Fulfilled, Cancelled or expired), numbers are hidden again.
-- **Implementation:** phone numbers live in a separate `donor_contacts` table. Its RLS rule allows reading only when the viewer has an open request and the donor is Green or Yellow. RLS works on rows, so the number cannot sit in the publicly readable profile table.
+- **Implementation:** phone numbers stay in the owner-only `profiles` table. Other users get one only through the `get_donor_phone()` database function, which returns it only when the viewer has an open request the donor's blood group can give to and the donor is Green or Yellow. (Changed from a separate `donor_contacts` table on 30 Nov 2026: a function needs no second copy of the number.)
 
 ### Blood group matching
 

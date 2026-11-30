@@ -213,9 +213,9 @@ class AuthProvider extends ChangeNotifier {
 
   /// Makes [user] the logged-in user and loads their donor profile.
   ///
-  /// Whether someone is a donor comes from the DonorRepository, not from
-  /// the account. Donor data is still mock while accounts may be real
-  /// (Supabase), and this way both backends work the same.
+  /// Whether someone is a donor comes from the DonorRepository (the
+  /// donor profile), not from the account. That keeps one source of
+  /// truth, and mock and Supabase work the same way.
   Future<void> _setUser(AppUser user) async {
     final profile = await _donorRepository.getProfile(user.id);
     _currentUser = user.copyWith(isDonor: profile != null);

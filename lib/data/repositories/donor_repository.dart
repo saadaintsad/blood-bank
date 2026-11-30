@@ -4,8 +4,9 @@ import '../../models/donor_search_result.dart';
 
 /// What the app needs to save, load and search donor profiles.
 ///
-/// MockDonorRepository implements it for now; a Supabase version comes
-/// later (see auth_repository.dart for why we use interfaces).
+/// MockDonorRepository keeps profiles in memory; SupabaseDonorRepository
+/// stores them in the `donor_profiles` table (see auth_repository.dart for
+/// why we use interfaces).
 abstract class DonorRepository {
   /// Saves a new donor profile for [DonorProfile.userId] and returns it.
   /// Throws [DonorException] if that user is already a donor.

@@ -106,4 +106,39 @@ void main() {
       );
     });
   });
+
+  group('Donation from "Did you donate?"', () {
+    test('is saved as Through Reddify and makes them Yellow', () async {
+      final donation = await donations.recordInterestDonation(
+        donorId: 'user-2',
+        date: DateTime(2026, 11, 27),
+        place: '  Sample Hospital ',
+        requestId: 'request-1',
+      );
+
+      expect(donation.source, DonationSource.interest);
+      expect(donation.place, 'Sample Hospital');
+      expect(donation.requestId, 'request-1');
+      final profile = store.donorProfilesByUserId['user-2']!;
+      expect(profile.lastDonationDate, DateTime(2026, 11, 27));
+      expect(profile.status, DonorStatus.recentlyDonated);
+    });
+
+    test('follows the same rules as Add donation', () {
+      expect(
+        donations.recordInterestDonation(
+          donorId: 'user-2',
+          date: DateTime(2026, 11, 29),
+        ),
+        throwsA(isA<DonationException>()),
+      );
+      expect(
+        donations.recordInterestDonation(
+          donorId: 'user-1', // Sample Seeker is not a donor.
+          date: DateTime(2026, 11, 27),
+        ),
+        throwsA(isA<DonationException>()),
+      );
+    });
+  });
 }

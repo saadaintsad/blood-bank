@@ -32,13 +32,24 @@ import 'widgets/phone_frame.dart';
 /// It creates the repositories and app-wide providers, sets the theme and
 /// lists every screen the app can navigate to (the routes).
 class ReddifyApp extends StatefulWidget {
-  const ReddifyApp({super.key, this.authRepositoryBuilder});
+  const ReddifyApp({
+    super.key,
+    this.authRepositoryBuilder,
+    this.donorRepositoryBuilder,
+    this.donationRepositoryBuilder,
+  });
 
   /// Makes the AuthRepository. main.dart passes a Supabase one when
   /// env.json was given; when null (tests, or a plain `flutter run`) the
   /// mock is used. It receives the shared MockStore because the mock
   /// needs it; the Supabase version ignores it.
   final AuthRepository Function(MockStore store)? authRepositoryBuilder;
+
+  /// Makes the DonorRepository, like [authRepositoryBuilder].
+  final DonorRepository Function(MockStore store)? donorRepositoryBuilder;
+
+  /// Makes the DonationRepository, like [authRepositoryBuilder].
+  final DonationRepository Function(MockStore store)? donationRepositoryBuilder;
 
   @override
   State<ReddifyApp> createState() => _ReddifyAppState();
@@ -51,11 +62,21 @@ class _ReddifyAppState extends State<ReddifyApp> {
   // profile saved by one is seen by the others.
   final MockStore _store = MockStore();
 
-  /// Supabase or mock accounts; see BackendConfig. Every other
-  /// repository is still mock-only.
+  // Supabase or mock accounts, donor profiles and donations; see
+  // BackendConfig. Requests and interests are still mock-only.
   AuthRepository _createAuthRepository() {
     final builder = widget.authRepositoryBuilder;
     return builder == null ? MockAuthRepository(_store) : builder(_store);
+  }
+
+  DonorRepository _createDonorRepository() {
+    final builder = widget.donorRepositoryBuilder;
+    return builder == null ? MockDonorRepository(_store) : builder(_store);
+  }
+
+  DonationRepository _createDonationRepository() {
+    final builder = widget.donationRepositoryBuilder;
+    return builder == null ? MockDonationRepository(_store) : builder(_store);
   }
 
   @override
@@ -66,15 +87,25 @@ class _ReddifyAppState extends State<ReddifyApp> {
     return MultiProvider(
       providers: [
         // Plain Provider: hands out an object that never changes.
-        Provider<DonorRepository>(create: (_) => MockDonorRepository(_store)),
+        Provider<DonorRepository>(create: (_) => _createDonorRepository()),
+        Provider<DonationRepository>(
+          create: (_) => _createDonationRepository(),
+        ),
+        // The request and interest mocks ask the two repositories above
+        // about donor profiles and donations, so they also work with real
+        // Supabase donors. context.read finds providers listed earlier.
         Provider<RequestRepository>(
-          create: (_) => MockRequestRepository(_store),
+          create: (context) => MockRequestRepository(
+            _store,
+            donors: context.read<DonorRepository>(),
+          ),
         ),
         Provider<InterestRepository>(
-          create: (_) => MockInterestRepository(_store),
-        ),
-        Provider<DonationRepository>(
-          create: (_) => MockDonationRepository(_store),
+          create: (context) => MockInterestRepository(
+            _store,
+            donors: context.read<DonorRepository>(),
+            donations: context.read<DonationRepository>(),
+          ),
         ),
         // ChangeNotifierProvider: also rebuilds listeners when it changes.
         // `..restoreSession()` (Dart's cascade) calls restoreSession on

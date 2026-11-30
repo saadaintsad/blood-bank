@@ -33,14 +33,7 @@ class MockDonationRepository implements DonationRepository {
     String? note,
   }) async {
     await Future.delayed(delay);
-
-    // The same checks the server will make.
-    if (!_store.donorProfilesByUserId.containsKey(donorId)) {
-      throw const DonationException('Only donors can add donations.');
-    }
-    final dateError = donationDateError(date, _store.now);
-    if (dateError != null) throw DonationException(dateError);
-
+    _checkRules(donorId, date);
     return _store.recordDonation(
       donorId: donorId,
       date: date,
@@ -48,6 +41,33 @@ class MockDonationRepository implements DonationRepository {
       place: _blankToNull(place),
       note: _blankToNull(note),
     );
+  }
+
+  @override
+  Future<Donation> recordInterestDonation({
+    required String donorId,
+    required DateTime date,
+    String? place,
+    String? requestId,
+  }) async {
+    await Future.delayed(delay);
+    _checkRules(donorId, date);
+    return _store.recordDonation(
+      donorId: donorId,
+      date: date,
+      source: DonationSource.interest,
+      place: _blankToNull(place),
+      requestId: requestId,
+    );
+  }
+
+  /// The same checks the database makes. Throws [DonationException].
+  void _checkRules(String donorId, DateTime date) {
+    if (!_store.donorProfilesByUserId.containsKey(donorId)) {
+      throw const DonationException('Only donors can add donations.');
+    }
+    final dateError = donationDateError(date, _store.now);
+    if (dateError != null) throw DonationException(dateError);
   }
 
   /// Empty or spaces-only text is saved as "no value".

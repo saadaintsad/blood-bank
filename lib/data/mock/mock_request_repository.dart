@@ -3,18 +3,26 @@ import '../../models/enums.dart';
 import '../../models/new_blood_request.dart';
 import '../../utils/emergency_rules.dart';
 import '../../utils/request_rules.dart';
+import '../repositories/donor_repository.dart';
 import '../repositories/request_repository.dart';
+import 'mock_donor_repository.dart';
 import 'mock_store.dart';
 
 /// Posts, reads and closes blood requests in a [MockStore]. No network
 /// calls.
+///
+/// "Is this viewer a donor?" is asked of [DonorRepository], so it also
+/// works for real Supabase donors. Leave [donors] out (as tests do) to use
+/// a mock on the same store.
 class MockRequestRepository implements RequestRepository {
   MockRequestRepository(
     this._store, {
     this.delay = const Duration(milliseconds: 400),
-  });
+    DonorRepository? donors,
+  }) : _donors = donors ?? MockDonorRepository(_store, delay: Duration.zero);
 
   final MockStore _store;
+  final DonorRepository _donors;
 
   /// Pretend server delay. Tests pass Duration.zero.
   final Duration delay;
@@ -64,7 +72,7 @@ class MockRequestRepository implements RequestRepository {
   }) async {
     await Future.delayed(delay);
     // The same check the Supabase RLS rule will make: donors only.
-    if (!_store.donorProfilesByUserId.containsKey(viewerId)) return null;
+    if (await _donors.getProfile(viewerId) == null) return null;
     return _store.requestsById[requestId]?.contactPhone;
   }
 

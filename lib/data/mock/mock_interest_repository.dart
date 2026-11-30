@@ -1,22 +1,37 @@
 import '../../models/donate_question.dart';
 import '../../models/donor_response.dart';
-import '../../models/enums.dart';
 import '../../models/interested_donor.dart';
 import '../../utils/donate_question_rules.dart';
 import '../../utils/donation_history.dart';
 import '../../utils/interest_rules.dart';
 import '../../utils/request_rules.dart';
+import '../repositories/donation_repository.dart';
+import '../repositories/donor_repository.dart';
 import '../repositories/interest_repository.dart';
+import 'mock_donation_repository.dart';
+import 'mock_donor_repository.dart';
 import 'mock_store.dart';
 
 /// Records "I'm Interested" responses in a [MockStore]. No network calls.
+///
+/// Responses and requests are always mock. Donor profiles and donations
+/// come from [DonorRepository] and [DonationRepository] instead of the
+/// store, so in Supabase mode a real donor can respond to the sample
+/// requests and a "Yes" is saved to their real history. Leave [donors]
+/// and [donations] out (as tests do) to use mocks on the same store.
 class MockInterestRepository implements InterestRepository {
   MockInterestRepository(
     this._store, {
     this.delay = const Duration(milliseconds: 400),
-  });
+    DonorRepository? donors,
+    DonationRepository? donations,
+  }) : _donors = donors ?? MockDonorRepository(_store, delay: Duration.zero),
+       _donations =
+           donations ?? MockDonationRepository(_store, delay: Duration.zero);
 
   final MockStore _store;
+  final DonorRepository _donors;
+  final DonationRepository _donations;
 
   /// Pretend server delay. Tests pass Duration.zero.
   final Duration delay;
@@ -37,7 +52,7 @@ class MockInterestRepository implements InterestRepository {
     if (request.ownerId == donorId) {
       throw const InterestException("You can't respond to your own request.");
     }
-    final profile = _store.donorProfilesByUserId[donorId];
+    final profile = await _donors.getProfile(donorId);
     if (profile == null) {
       throw const InterestException('Only donors can respond to requests.');
     }
@@ -91,7 +106,9 @@ class MockInterestRepository implements InterestRepository {
   }) async {
     await Future.delayed(delay);
 
-    // Only the seeker who posted the request sees who responded.
+    // Only the seeker who posted the request sees who responded. Names
+    // and numbers come from the store, so this lists mock donors only;
+    // the requests step moves it to the server.
     final request = _store.requestsById[requestId];
     if (request == null || request.ownerId != viewerId) return const [];
 
@@ -165,14 +182,18 @@ class MockInterestRepository implements InterestRepository {
     if (donated) {
       final dateError = donationDateError(donationDate, now);
       if (dateError != null) throw InterestException(dateError);
-      _store.recordDonation(
-        donorId: donorId,
-        date: donationDate!,
-        source: DonationSource.interest,
-        // The request's hospital, so the history shows where.
-        place: _store.requestsById[response.requestId]?.hospital,
-        requestId: response.requestId,
-      );
+      try {
+        await _donations.recordInterestDonation(
+          donorId: donorId,
+          date: donationDate!,
+          // The request's hospital, so the history shows where.
+          place: _store.requestsById[response.requestId]?.hospital,
+          requestId: response.requestId,
+        );
+      } on DonationException catch (error) {
+        // The screens showing this question expect InterestException.
+        throw InterestException(error.message);
+      }
     }
     // No: nothing else changes. Tapping I'm Interested never changed the
     // saved status, so the donor simply keeps the one they had (or the

@@ -12,8 +12,8 @@ import 'auth_error_messages.dart';
 /// (supabase/migrations/20261130000000_profiles.sql). Row Level Security
 /// lets each user read and edit only their own row.
 ///
-/// [AppUser.isDonor] is always false here. Donor profiles are still mock
-/// data, so AuthProvider asks the DonorRepository instead.
+/// [AppUser.isDonor] is always false here: AuthProvider asks the
+/// DonorRepository (the `donor_profiles` table) instead.
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._client);
 

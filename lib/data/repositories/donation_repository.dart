@@ -2,8 +2,8 @@ import '../../models/donation.dart';
 
 /// What the app needs for a donor's donation history.
 ///
-/// MockDonationRepository implements it for now; a Supabase version comes
-/// later.
+/// MockDonationRepository keeps it in memory; SupabaseDonationRepository
+/// stores it in the `donations` table.
 abstract class DonationRepository {
   /// Every donation of [donorId], newest first. The last donation date
   /// from registration is included as the first (oldest) entry.
@@ -19,6 +19,19 @@ abstract class DonationRepository {
     required DateTime date,
     String? place,
     String? note,
+  });
+
+  /// Records the donation behind a "Yes" to "Did you donate?" for request
+  /// [requestId], and returns it. [place] is the request's hospital.
+  ///
+  /// Same rules and profile update as [addDonation]. The "I'm Interested"
+  /// repository calls this, so the history lives in one place even while
+  /// requests are still mock data.
+  Future<Donation> recordInterestDonation({
+    required String donorId,
+    required DateTime date,
+    String? place,
+    String? requestId,
   });
 }
 

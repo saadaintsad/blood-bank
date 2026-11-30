@@ -4,12 +4,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'data/backend_config.dart';
 import 'data/supabase/supabase_auth_repository.dart';
+import 'data/supabase/supabase_donation_repository.dart';
+import 'data/supabase/supabase_donor_repository.dart';
 
 /// Entry point: Flutter starts here and shows ReddifyApp.
 ///
 /// With `--dart-define-from-file=env.json` (the "Supabase" launch
-/// configuration) accounts are real Supabase accounts. Without it the
-/// whole app runs on mock data. See data/backend_config.dart.
+/// configuration) accounts, donor profiles and donations are stored in
+/// Supabase; requests and interests are still mock. Without it the whole
+/// app runs on mock data. See data/backend_config.dart.
 Future<void> main() async {
   const config = BackendConfig.fromEnvironment;
 
@@ -27,10 +30,12 @@ Future<void> main() async {
     publishableKey: config.anonKey,
   );
 
+  final client = Supabase.instance.client;
   runApp(
     ReddifyApp(
-      authRepositoryBuilder: (_) =>
-          SupabaseAuthRepository(Supabase.instance.client),
+      authRepositoryBuilder: (_) => SupabaseAuthRepository(client),
+      donorRepositoryBuilder: (_) => SupabaseDonorRepository(client),
+      donationRepositoryBuilder: (_) => SupabaseDonationRepository(client),
     ),
   );
 }

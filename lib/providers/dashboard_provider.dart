@@ -130,7 +130,11 @@ class DashboardProvider extends SafeChangeNotifier {
 
   /// The date the Yes date picker starts on for [question].
   DateTime defaultYesDate(DonateQuestion question) =>
-      questions.defaultYesDonationDate(question.request.requiredDate, _clock());
+      questions.defaultYesDonationDate(
+        question.request.requiredDate,
+        question.response.tappedAt,
+        _clock(),
+      );
 
   /// True while the availability switch is being saved.
   bool get isSavingAvailability => _isSavingAvailability;

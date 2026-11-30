@@ -24,9 +24,10 @@ abstract class DonationRepository {
   /// Records the donation behind a "Yes" to "Did you donate?" for request
   /// [requestId], and returns it. [place] is the request's hospital.
   ///
-  /// Same rules and profile update as [addDonation]. The "I'm Interested"
-  /// repository calls this, so the history lives in one place even while
-  /// requests are still mock data.
+  /// Same rules and profile update as [addDonation]. Only
+  /// MockInterestRepository calls this. In Supabase the database records
+  /// the donation itself (answer_donate_question), so
+  /// SupabaseDonationRepository refuses it.
   Future<Donation> recordInterestDonation({
     required String donorId,
     required DateTime date,

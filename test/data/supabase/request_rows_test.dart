@@ -34,10 +34,7 @@ void main() {
       expect(request.status, RequestStatus.open);
       expect(request.contactPhone, isNull);
       // The same moment, shown in local time.
-      expect(
-        request.createdAt,
-        DateTime.utc(2026, 11, 30, 4, 15).toLocal(),
-      );
+      expect(request.createdAt, DateTime.utc(2026, 11, 30, 4, 15).toLocal());
     });
 
     test('reads each stored status', () {

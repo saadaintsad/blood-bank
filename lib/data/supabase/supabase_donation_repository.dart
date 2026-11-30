@@ -10,7 +10,8 @@ import 'donor_rows.dart';
 /// Donation history stored in the Supabase `donations` table
 /// (supabase/migrations/20261201000000_donors.sql).
 ///
-/// Each donor reads and adds only their own rows (Row Level Security). A
+/// Each donor reads their own rows and adds only manual ones (Row Level
+/// Security); "I'm Interested" donations are added by the database. A
 /// database trigger moves the donor's last donation date forward on
 /// every insert, so the profile and the history never disagree.
 class SupabaseDonationRepository implements DonationRepository {
@@ -55,14 +56,12 @@ class SupabaseDonationRepository implements DonationRepository {
     String? place,
     String? requestId,
   }) {
-    // In Supabase mode requests are real, so requestId is the id of a
-    // row in blood_requests and is saved as a link to it.
-    return _insert(
-      donorId: donorId,
-      date: date,
-      source: DonationSource.interest,
-      place: place,
-      requestId: requestId,
+    // In Supabase mode the database records this donation itself, when
+    // the donor answers Yes (answer_donate_question), and the app may
+    // insert only 'manual' donations. SupabaseInterestRepository never
+    // calls this; only MockInterestRepository does.
+    return Future.error(
+      const DonationException('Recorded by the server when you answer Yes.'),
     );
   }
 
@@ -72,7 +71,6 @@ class SupabaseDonationRepository implements DonationRepository {
     required DonationSource source,
     String? place,
     String? note,
-    String? requestId,
   }) {
     return _guard(() async {
       // Same check as the mock and the database, so the message matches.
@@ -88,7 +86,6 @@ class SupabaseDonationRepository implements DonationRepository {
               'source': source.name,
               'place': _blankToNull(place),
               'note': _blankToNull(note),
-              'request_id': requestId,
             })
             .select(donationColumns)
             .single();

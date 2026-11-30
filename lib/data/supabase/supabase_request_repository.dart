@@ -8,10 +8,6 @@ import '../repositories/request_repository.dart';
 import 'database_error_messages.dart';
 import 'request_rows.dart';
 
-/// Called after a request is closed, with its id and new status.
-typedef RequestClosedCallback =
-    void Function(String requestId, RequestStatus status);
-
 /// Blood requests stored in the Supabase `blood_requests` table
 /// (supabase/migrations/20261202000000_requests.sql).
 ///
@@ -19,24 +15,16 @@ typedef RequestClosedCallback =
 /// The database checks the posting rules (3 live requests, date range,
 /// units, notes), lets only the owner close a request, and works out
 /// expiry from the required date. Phone numbers and Emergency Alerts go
-/// through database functions that check who is asking.
+/// through database functions that check who is asking. Closing a request
+/// also updates its "I'm Interested" responses, in a database trigger.
 class SupabaseRequestRepository implements RequestRepository {
-  SupabaseRequestRepository(
-    this._client, {
-    this.onRequestClosed,
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  SupabaseRequestRepository(this._client, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final supabase.SupabaseClient _client;
 
   /// Gives the current time, for working out which requests have expired.
   final DateTime Function() _clock;
-
-  /// Told about every request closed here. "I'm Interested" responses
-  /// are still mock (in MockStore), so main.dart passes
-  /// `store.applyRequestClosed` to update them. Removed once responses
-  /// move to the server.
-  final RequestClosedCallback? onRequestClosed;
 
   @override
   Future<List<BloodRequest>> getOpenRequests(String userId) {
@@ -95,10 +83,7 @@ class SupabaseRequestRepository implements RequestRepository {
   }
 
   @override
-  Future<String?> getSeekerPhone(
-    String requestId, {
-    required String viewerId,
-  }) {
+  Future<String?> getSeekerPhone(String requestId, {required String viewerId}) {
     if (!isUuid(requestId)) return Future.value(null);
     return _guard(() async {
       // Returns null unless the viewer is a donor and the request is live.
@@ -184,7 +169,6 @@ class SupabaseRequestRepository implements RequestRepository {
           'Only the person who posted a request can close it.',
         );
       }
-      onRequestClosed?.call(requestId, status);
       return requestFromRow(row);
     });
   }

@@ -6,12 +6,14 @@
 library;
 
 import '../models/donor_response.dart';
+import 'donation_history.dart';
 import 'eligibility.dart';
 import 'interest_rules.dart';
 
 /// How long the app waits for an answer. After this the donor goes back
 /// to their previous status (visible in search, can respond again), but
 /// the question stays on the Dashboard so they can still answer.
+/// Also answer_wait_hours in app_settings (Supabase): change both.
 const Duration answerFallbackPeriod = Duration(hours: 24);
 
 /// True when the question for [response] should show on the Dashboard:
@@ -63,11 +65,35 @@ DonorResponse? blockingResponseOf(
   return null;
 }
 
+/// Why [date] can't be saved for a Yes to "Did you donate?", or null
+/// when it can. On top of the usual rules (required, not in the future)
+/// the donation can't be before the day the donor tapped I'm Interested
+/// ([tappedAt]). The database (answer_donate_question) checks the same.
+String? interestDonationDateError(
+  DateTime? date, {
+  required DateTime tappedAt,
+  required DateTime today,
+}) {
+  final error = donationDateError(date, today);
+  if (error != null) return error;
+  if (dateOnly(date!).isBefore(dateOnly(tappedAt))) {
+    return "The date can't be before the day you tapped I'm Interested.";
+  }
+  return null;
+}
+
 /// The date the Yes date picker starts on: the request's required date,
 /// or today if the donor answers before that day (a donation can't be in
-/// the future).
-DateTime defaultYesDonationDate(DateTime requiredDate, DateTime today) {
+/// the future). Never before the day they tapped ([tappedAt]), for a
+/// donor who tapped after the required date had passed.
+DateTime defaultYesDonationDate(
+  DateTime requiredDate,
+  DateTime tappedAt,
+  DateTime today,
+) {
   final required = dateOnly(requiredDate);
   final day = dateOnly(today);
-  return required.isBefore(day) ? required : day;
+  final tapDay = dateOnly(tappedAt);
+  final start = required.isBefore(day) ? required : day;
+  return start.isBefore(tapDay) ? tapDay : start;
 }

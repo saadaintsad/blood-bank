@@ -12,10 +12,12 @@ import 'date_format.dart';
 import 'eligibility.dart';
 
 /// How long a donor stays hidden from search after tapping, and how long
-/// they can't respond to another request.
+/// they can't respond to another request. Also interest_hidden_hours in
+/// app_settings (Supabase): change both.
 const Duration interestHiddenPeriod = Duration(hours: 3);
 
 /// The hour (24-hour clock) of the evening question on the required date.
+/// Also donate_question_hour in app_settings (Supabase): change both.
 const int donateQuestionHour = 20; // 8 PM
 
 /// When the donor's hidden window ends: 3 hours after the tap, or earlier

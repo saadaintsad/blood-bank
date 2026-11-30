@@ -100,9 +100,16 @@ void main() {
   });
 
   group('defaultYesDonationDate', () {
+    // Tapped well before the required date, as most donors do.
+    final earlyTap = DateTime(2026, 11, 28, 10);
+
     test('answering after the required date starts on the required date', () {
       expect(
-        defaultYesDonationDate(DateTime(2026, 11, 29), DateTime(2026, 12, 2)),
+        defaultYesDonationDate(
+          DateTime(2026, 11, 29),
+          earlyTap,
+          DateTime(2026, 12, 2),
+        ),
         DateTime(2026, 11, 29),
       );
     });
@@ -112,6 +119,7 @@ void main() {
       expect(
         defaultYesDonationDate(
           DateTime(2026, 11, 30),
+          earlyTap,
           DateTime(2026, 11, 29, 15),
         ),
         DateTime(2026, 11, 29),
@@ -122,9 +130,75 @@ void main() {
       expect(
         defaultYesDonationDate(
           DateTime(2026, 11, 29),
+          earlyTap,
           DateTime(2026, 11, 29, 21),
         ),
         DateTime(2026, 11, 29),
+      );
+    });
+
+    test('a tap after the required date starts on the tap day', () {
+      // Needed on 29 Nov, still open on 30 Nov, tapped then.
+      expect(
+        defaultYesDonationDate(
+          DateTime(2026, 11, 29),
+          DateTime(2026, 11, 30, 9),
+          DateTime(2026, 12, 1, 8),
+        ),
+        DateTime(2026, 11, 30),
+      );
+    });
+  });
+
+  group('interestDonationDateError', () {
+    final today = DateTime(2026, 11, 30, 12);
+
+    test('a date is required', () {
+      expect(
+        interestDonationDateError(null, tappedAt: tappedAt, today: today),
+        'Choose the date you donated',
+      );
+    });
+
+    test('not in the future', () {
+      expect(
+        interestDonationDateError(
+          DateTime(2026, 12, 1),
+          tappedAt: tappedAt,
+          today: today,
+        ),
+        "The date can't be in the future",
+      );
+    });
+
+    test('not before the day of the tap', () {
+      expect(
+        interestDonationDateError(
+          DateTime(2026, 11, 27),
+          tappedAt: tappedAt,
+          today: today,
+        ),
+        "The date can't be before the day you tapped I'm Interested.",
+      );
+    });
+
+    test('the tap day itself and later days are fine', () {
+      // Tapped at 10 AM on 28 Nov: 28 Nov counts, whatever the time.
+      expect(
+        interestDonationDateError(
+          DateTime(2026, 11, 28),
+          tappedAt: tappedAt,
+          today: today,
+        ),
+        isNull,
+      );
+      expect(
+        interestDonationDateError(
+          DateTime(2026, 11, 30),
+          tappedAt: tappedAt,
+          today: today,
+        ),
+        isNull,
       );
     });
   });

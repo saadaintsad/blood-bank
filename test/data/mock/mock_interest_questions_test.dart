@@ -202,6 +202,37 @@ void main() {
       expect(await interests.getDonateQuestions('donor-4'), isEmpty);
     });
 
+    test('Yes refused for a date before the day of the tap', () async {
+      final id = await tapOnRequestOne(); // 28 Nov, 10 AM
+      store.now = DateTime(2026, 11, 29, 21);
+
+      await expectLater(
+        interests.answerDonateQuestion(
+          id,
+          donorId: 'user-2',
+          donated: true,
+          donationDate: DateTime(2026, 11, 27),
+        ),
+        throwsA(
+          isA<InterestException>().having(
+            (error) => error.message,
+            'message',
+            "The date can't be before the day you tapped I'm Interested.",
+          ),
+        ),
+      );
+      expect(await donations.getDonations('user-2'), isEmpty);
+
+      // The tap day itself is fine.
+      await interests.answerDonateQuestion(
+        id,
+        donorId: 'user-2',
+        donated: true,
+        donationDate: DateTime(2026, 11, 28),
+      );
+      expect(await donations.getDonations('user-2'), hasLength(1));
+    });
+
     test('refused before the question time', () async {
       final id = await tapOnRequestOne();
       expect(

@@ -87,10 +87,7 @@ class SupabaseDonorRepository implements DonorRepository {
   }
 
   @override
-  Future<String?> getDonorPhone(
-    String donorId, {
-    required String viewerId,
-  }) {
+  Future<String?> getDonorPhone(String donorId, {required String viewerId}) {
     return _guard(() async {
       // The database function decides: the number comes back only while
       // the viewer has a live request this donor can give to and the

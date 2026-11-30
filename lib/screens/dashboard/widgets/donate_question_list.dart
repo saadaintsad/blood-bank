@@ -22,9 +22,9 @@ class DonateQuestionList extends StatelessWidget {
     final date = await showYesDateDialog(
       context,
       initialDate: initial,
-      // Usually the day they tapped I'm Interested, but never after the
-      // starting date (a late tap on a request needed the day before).
-      firstDate: tapDay.isBefore(initial) ? tapDay : initial,
+      // Not before the day they tapped I'm Interested: the server
+      // refuses those dates (the starting date is never earlier).
+      firstDate: tapDay,
       lastDate: dashboard.today,
     );
     if (date == null) return; // Closed the dialog: nothing is saved.

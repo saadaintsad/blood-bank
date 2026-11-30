@@ -38,6 +38,7 @@ class ReddifyApp extends StatefulWidget {
     this.donorRepositoryBuilder,
     this.donationRepositoryBuilder,
     this.requestRepositoryBuilder,
+    this.interestRepositoryBuilder,
   });
 
   /// Makes the AuthRepository. main.dart passes a Supabase one when
@@ -52,10 +53,12 @@ class ReddifyApp extends StatefulWidget {
   /// Makes the DonationRepository, like [authRepositoryBuilder].
   final DonationRepository Function(MockStore store)? donationRepositoryBuilder;
 
-  /// Makes the RequestRepository, like [authRepositoryBuilder]. The
-  /// Supabase version uses the store only to update the mock "I'm
-  /// Interested" responses when a request is closed.
+  /// Makes the RequestRepository, like [authRepositoryBuilder].
   final RequestRepository Function(MockStore store)? requestRepositoryBuilder;
+
+  /// Makes the InterestRepository ("I'm Interested" and "Did you
+  /// donate?"), like [authRepositoryBuilder].
+  final InterestRepository Function(MockStore store)? interestRepositoryBuilder;
 
   @override
   State<ReddifyApp> createState() => _ReddifyAppState();
@@ -68,8 +71,8 @@ class _ReddifyAppState extends State<ReddifyApp> {
   // profile saved by one is seen by the others.
   final MockStore _store = MockStore();
 
-  // Supabase or mock accounts, donor profiles, donations and requests;
-  // see BackendConfig. "I'm Interested" responses are still mock-only.
+  // Supabase or mock accounts, donor profiles, donations, requests and
+  // "I'm Interested" responses; see BackendConfig.
   AuthRepository _createAuthRepository() {
     final builder = widget.authRepositoryBuilder;
     return builder == null ? MockAuthRepository(_store) : builder(_store);
@@ -94,6 +97,19 @@ class _ReddifyAppState extends State<ReddifyApp> {
         : builder(_store);
   }
 
+  // The mock asks the app's other repositories about requests, donor
+  // profiles and donations, so they are passed in.
+  InterestRepository _createInterestRepository(BuildContext context) {
+    final builder = widget.interestRepositoryBuilder;
+    if (builder != null) return builder(_store);
+    return MockInterestRepository(
+      _store,
+      requests: context.read<RequestRepository>(),
+      donors: context.read<DonorRepository>(),
+      donations: context.read<DonationRepository>(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // MultiProvider puts several providers above the whole app. Any screen
@@ -111,17 +127,7 @@ class _ReddifyAppState extends State<ReddifyApp> {
           create: (context) =>
               _createRequestRepository(context.read<DonorRepository>()),
         ),
-        // The interest mock asks the three repositories above about
-        // requests, donor profiles and donations, so in Supabase mode a
-        // real donor can respond to a real request.
-        Provider<InterestRepository>(
-          create: (context) => MockInterestRepository(
-            _store,
-            requests: context.read<RequestRepository>(),
-            donors: context.read<DonorRepository>(),
-            donations: context.read<DonationRepository>(),
-          ),
-        ),
+        Provider<InterestRepository>(create: _createInterestRepository),
         // ChangeNotifierProvider: also rebuilds listeners when it changes.
         // `..restoreSession()` (Dart's cascade) calls restoreSession on
         // the new AuthProvider and still hands the provider itself to

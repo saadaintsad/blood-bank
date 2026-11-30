@@ -118,7 +118,7 @@ Any logged-in user can search donors, but phone numbers appear only while the us
 - **Without an open request:** search shows no phone numbers.
 - **With an open request:** donor details show the phone number with Call and SMS buttons (`url_launcher`). The request's blood group and district pre-fill the filters.
 - **After the request closes** (Fulfilled, Cancelled or expired), numbers are hidden again.
-- **Implementation:** phone numbers stay in the owner-only `profiles` table. Other users get one only through the `get_donor_phone()` database function, which returns it only when the viewer has an open request the donor's blood group can give to and the donor is Green or Yellow. (Changed from a separate `donor_contacts` table on 30 Nov 2026: a function needs no second copy of the number.)
+- **Implementation:** phone numbers stay in the owner-only `profiles` table. Other users get one only through the `get_donor_phone()` database function, which returns it only when the viewer has an open request the donor's blood group can give to and the donor is Green or Yellow and not hidden by "I'm Interested" (3-hour window, or an unanswered "Did you donate?" under 24 hours; `search_donors()` hides them the same way). (Changed from a separate `donor_contacts` table on 30 Nov 2026: a function needs no second copy of the number.)
 
 ### Blood group matching
 
@@ -160,7 +160,7 @@ A donor who taps "I'm Interested" on a request is hidden for 3 hours, then asked
    - The donor is hidden from search for 3 hours.
    - They cannot respond to another request during that time.
 2. **At 8 PM on the request's required date, or 3 hours after the tap if that is later**, the app asks: "Did you successfully donate blood?"
-   - **Yes:** a donation is recorded and the donor becomes Yellow.
+   - **Yes:** a donation is recorded and the donor becomes Yellow. The donation date can't be before the day they tapped I'm Interested (agreed 30 Nov 2026).
    - **No:** the donor returns to their previous status, unless they changed it manually.
 3. **No answer:** one reminder is sent. 24 hours after the first question, the donor returns to their previous status. The question stays on the dashboard, so they can still answer Yes later.
 4. **Request closes early:** interested donors are notified "This request was closed by the seeker."

@@ -2,7 +2,6 @@ import '../../models/donate_question.dart';
 import '../../models/donor_response.dart';
 import '../../models/interested_donor.dart';
 import '../../utils/donate_question_rules.dart';
-import '../../utils/donation_history.dart';
 import '../../utils/interest_rules.dart';
 import '../../utils/request_rules.dart';
 import '../repositories/donation_repository.dart';
@@ -16,12 +15,12 @@ import 'mock_store.dart';
 
 /// Records "I'm Interested" responses in a [MockStore]. No network calls.
 ///
-/// Responses are always mock. Requests, donor profiles and donations come
-/// from [RequestRepository], [DonorRepository] and [DonationRepository]
-/// instead of the store, so in Supabase mode a real donor can respond to
-/// a real request and a "Yes" is saved to their real history. Leave
-/// [requests], [donors] and [donations] out (as tests do) to use mocks on
-/// the same store.
+/// Used in mock mode and by the tests; Supabase mode uses
+/// SupabaseInterestRepository. Requests, donor profiles and donations
+/// come from [RequestRepository], [DonorRepository] and
+/// [DonationRepository], so tests can mix in other repositories. Leave
+/// [requests], [donors] and [donations] out to use mocks on the same
+/// store.
 class MockInterestRepository implements InterestRepository {
   MockInterestRepository(
     this._store, {
@@ -114,9 +113,7 @@ class MockInterestRepository implements InterestRepository {
     await Future.delayed(delay);
 
     // Only the seeker who posted the request sees who responded. Names
-    // and numbers come from the store, so this lists mock donors only:
-    // in Supabase mode the list stays empty until the interests step
-    // moves responses to the server.
+    // and numbers come from the store, so this lists mock donors only.
     final request = await _requests.getRequest(requestId);
     if (request == null || request.ownerId != viewerId) return const [];
 
@@ -188,7 +185,11 @@ class MockInterestRepository implements InterestRepository {
       throw const InterestException("This question isn't open yet.");
     }
     if (donated) {
-      final dateError = donationDateError(donationDate, now);
+      final dateError = interestDonationDateError(
+        donationDate,
+        tappedAt: response.tappedAt,
+        today: now,
+      );
       if (dateError != null) throw InterestException(dateError);
       final request = await _requests.getRequest(response.requestId);
       try {

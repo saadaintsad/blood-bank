@@ -170,9 +170,8 @@ class MockStore {
   /// The "This request was closed by the seeker" notification is mocked.
   ///
   /// MockRequestRepository calls this when it closes a request. In
-  /// Supabase mode the request is closed in the database, but responses
-  /// still live here, so SupabaseRequestRepository calls it too (see
-  /// main.dart) until the interests step moves responses to the server.
+  /// Supabase mode a database trigger does the same
+  /// (apply_request_close_to_responses).
   void applyRequestClosed(String requestId, RequestStatus status) {
     final responses = responsesById.values
         .where((response) => response.requestId == requestId)

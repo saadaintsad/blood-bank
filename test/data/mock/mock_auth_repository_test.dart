@@ -147,4 +147,12 @@ void main() {
       );
     });
   });
+
+  test(
+    'there is never a saved session to restore, and log out works',
+    () async {
+      expect(await repository.restoreSession(), isNull);
+      await expectLater(repository.logOut(), completes);
+    },
+  );
 }

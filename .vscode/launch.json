@@ -1,0 +1,23 @@
+{
+  // Run and Debug (Ctrl+Shift+D) > pick a configuration > F5.
+  // "Supabase" passes env.json (SUPABASE_URL, SUPABASE_ANON_KEY) to the
+  // build, so accounts are real. "mock" runs the app on sample data only.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Reddify (Supabase, Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--dart-define-from-file=env.json"]
+    },
+    {
+      "name": "Reddify (mock, Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
+    }
+  ]
+}

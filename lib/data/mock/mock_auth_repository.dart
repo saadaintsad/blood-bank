@@ -86,6 +86,15 @@ class MockAuthRepository implements AuthRepository {
     _store.passwordsByPhone[phone] = newPassword;
   }
 
+  /// The mock keeps nothing between page reloads, so there is never a
+  /// saved login to restore.
+  @override
+  Future<AppUser?> restoreSession() async => null;
+
+  /// Nothing to tell a server; AuthProvider clears the local state.
+  @override
+  Future<void> logOut() async {}
+
   /// A user is a donor when the store holds a donor profile for them.
   /// Deciding it here (not saving a flag) means it can never get out of
   /// step with the profiles that MockDonorRepository saves.

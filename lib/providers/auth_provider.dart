@@ -30,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
   DonorProfile? _donorProfile;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _isRestoring = false;
 
   /// The logged-in user, or null when nobody is logged in.
   AppUser? get currentUser => _currentUser;
@@ -41,6 +42,11 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   bool get isLoggedIn => _currentUser != null;
+
+  /// True while [restoreSession] checks for a saved login. The root
+  /// screen waits for it, so Home doesn't flash up before a logged-in
+  /// user's tabs.
+  bool get isRestoring => _isRestoring;
 
   /// The logged-in user's own donor profile, or null when they aren't a
   /// donor (or nobody is logged in). Home's donor card shows it.
@@ -69,6 +75,25 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  /// Logs back in from a session saved on this device, if there is one.
+  /// app.dart calls this once at start-up. Never throws: if anything
+  /// fails, the user simply starts logged out.
+  Future<void> restoreSession() async {
+    // Set before the first `await`, so it is already true when the first
+    // frame is drawn (app.dart calls this as the provider is created).
+    _isRestoring = true;
+    try {
+      final user = await _authRepository.restoreSession();
+      if (user != null) await _setUser(user);
+    } catch (_) {
+      _currentUser = null;
+      _donorProfile = null;
+    } finally {
+      _isRestoring = false;
+      notifyListeners();
+    }
+  }
+
   /// Tries to log in. Returns true on success.
   ///
   /// [phone] must already be normalized to 01XXXXXXXXX.
@@ -78,10 +103,7 @@ class AuthProvider extends ChangeNotifier {
         phone: phone,
         password: password,
       );
-      _currentUser = user;
-      _donorProfile = user.isDonor
-          ? await _donorRepository.getProfile(user.id)
-          : null;
+      await _setUser(user);
     });
   }
 
@@ -173,13 +195,31 @@ class AuthProvider extends ChangeNotifier {
 
   /// Logs the current user out.
   ///
-  /// With mock data there is nothing to tell a server, so we only clear
-  /// the local state. The Supabase version will also sign out there.
-  void logOut() {
+  /// The local state is cleared first, so the screen switches straight
+  /// away. Then the repository ends the session on the server (Supabase)
+  /// and forgets the saved one. If that fails (e.g. offline) we ignore it:
+  /// the user asked to leave, and the server session expires by itself.
+  Future<void> logOut() async {
     _currentUser = null;
     _donorProfile = null;
     _errorMessage = null;
     notifyListeners(); // Screens watching us switch to the logged-out view.
+    try {
+      await _authRepository.logOut();
+    } catch (_) {
+      // See above: nothing useful to tell the user.
+    }
+  }
+
+  /// Makes [user] the logged-in user and loads their donor profile.
+  ///
+  /// Whether someone is a donor comes from the DonorRepository, not from
+  /// the account. Donor data is still mock while accounts may be real
+  /// (Supabase), and this way both backends work the same.
+  Future<void> _setUser(AppUser user) async {
+    final profile = await _donorRepository.getProfile(user.id);
+    _currentUser = user.copyWith(isDonor: profile != null);
+    _donorProfile = profile;
   }
 
   /// Runs [action] with the spinner on, and turns a repository error into
@@ -200,6 +240,11 @@ class AuthProvider extends ChangeNotifier {
       return false;
     } on DonorException catch (error) {
       _errorMessage = error.message;
+      return false;
+    } catch (_) {
+      // Anything unexpected (a bug, a strange server reply): still show
+      // a message instead of failing silently.
+      _errorMessage = 'Something went wrong. Please try again.';
       return false;
     } finally {
       // `finally` runs after success *and* failure, so the spinner always

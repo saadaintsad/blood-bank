@@ -1,8 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'data/backend_config.dart';
+import 'data/supabase/supabase_auth_repository.dart';
 
 /// Entry point: Flutter starts here and shows ReddifyApp.
-void main() {
-  runApp(const ReddifyApp());
+///
+/// With `--dart-define-from-file=env.json` (the "Supabase" launch
+/// configuration) accounts are real Supabase accounts. Without it the
+/// whole app runs on mock data. See data/backend_config.dart.
+Future<void> main() async {
+  const config = BackendConfig.fromEnvironment;
+
+  if (!config.useSupabaseAuth) {
+    runApp(const ReddifyApp());
+    return;
+  }
+
+  // Supabase.initialize uses plugins (it reads the saved session from the
+  // device), and plugins need Flutter's engine binding before runApp.
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: config.supabaseUrl,
+    // The anon key is the public "publishable" key; this parameter takes it.
+    publishableKey: config.anonKey,
+  );
+
+  runApp(
+    ReddifyApp(
+      authRepositoryBuilder: (_) =>
+          SupabaseAuthRepository(Supabase.instance.client),
+    ),
+  );
 }

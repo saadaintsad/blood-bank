@@ -3,9 +3,9 @@ import '../../models/user.dart';
 /// What the app needs from an authentication service.
 ///
 /// This is an *abstract* class: it only lists the methods, without code.
-/// Today MockAuthRepository fills them in with an in-memory store. Later a
-/// SupabaseAuthRepository will fill them in for real, and no screen has to
-/// change, because screens only know about this interface.
+/// MockAuthRepository fills them in with an in-memory store, and
+/// SupabaseAuthRepository fills them in for real. main.dart picks one;
+/// no screen has to change, because screens only know about this interface.
 abstract class AuthRepository {
   /// Logs in with a mobile number (already normalized to 01XXXXXXXXX) and
   /// a password. Returns the user, or throws [AuthException] on failure.
@@ -30,6 +30,13 @@ abstract class AuthRepository {
     required String currentPassword,
     required String newPassword,
   });
+
+  /// The user from a login saved on this device (e.g. after the app was
+  /// closed or the page reloaded), or null when nobody is logged in.
+  Future<AppUser?> restoreSession();
+
+  /// Ends the login on the server and forgets the saved session.
+  Future<void> logOut();
 }
 
 /// Thrown when an account action (log in, sign up, edits) fails. [message] is safe to show

@@ -9,10 +9,14 @@ Reddify (tagline "Every drop finds its way.") is a Flutter (Dart) Android app th
 - Target users: blood seekers (patients and families), voluntary donors (students and young adults), general users.
 - On-screen name is always `AppStrings.appName` ("Reddify"). Never hardcode "Blood Bank" in the UI.
 
-## Current phase: UI only
-- Build the frontend with mock data. No Supabase, Firebase or real network calls yet (Supabase auth/database and Firebase Cloud Messaging come later).
-- All data comes from `lib/data/mock/` through repository interfaces in `lib/data/repositories/`,
-  so the Supabase versions can replace the mocks later without touching screens.
+## Current phase: backend, one feature at a time
+- The UI is built. Features now move from mock to Supabase one repository at a time; screens don't change.
+- Done: **step 1, Supabase Auth** (`SupabaseAuthRepository` + `profiles` table). Donors, requests, interests and donations are still mock. Firebase Cloud Messaging comes later.
+- All data goes through repository interfaces in `lib/data/repositories/`: mocks in `lib/data/mock/`, Supabase versions in `lib/data/supabase/`. Keep the mocks; the tests use them.
+- **Mock or Supabase:** `BackendConfig` (`data/backend_config.dart`). With `--dart-define-from-file=env.json` (SUPABASE_URL, SUPABASE_ANON_KEY; gitignored, template `env.example.json`) accounts are Supabase; without it everything is mock. VS Code: "Reddify (Supabase, Chrome)" / "Reddify (mock, Chrome)" in `.vscode/launch.json`. Never hard-code the keys; never use the service_role key.
+- **Mixing real auth with mock data:** a Supabase user's id is a UUID no sample data refers to. Their donor profile, requests and responses are saved in `MockStore` and last until the page reloads; after a reload they are still logged in but a non-donor again. AuthProvider decides `isDonor` from `DonorRepository.getProfile`, not from the account. Sample accounts exist only in mock mode.
+- SQL lives in `supabase/migrations/` (timestamped files), which I run in the Supabase SQL Editor. Every table gets RLS.
+- Supabase settings: email confirmation off, magic links off, require current password on, minimum password length 8 (matches `Validators.password`). Logins use `<01XXXXXXXXX>@reddify.app` (`data/supabase/auth_email.dart`).
 - State management: Provider (approved in this file, but tell me when you add it to `pubspec.yaml`).
 - Mock data must read as clearly fictional sample data. No invented statistics, testimonials or partner hospitals.
 - I preview in Chrome (`flutter run -d chrome`): `PhoneFrame` shows the app 430 px wide on wide screens. I take a screenshot of each screen.
@@ -27,6 +31,7 @@ lib/
   data/
     repositories/           # abstract interfaces
     mock/                   # mock implementations + sample data
+    supabase/               # Supabase implementations
   providers/                # ChangeNotifier classes
   screens/
     auth/                   # login, seeker_signup, donor_registration/
@@ -72,7 +77,7 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 - New logic in `utils/`, `providers/` or `data/` gets unit tests in `test/` (same folder layout).
 - Explain any Flutter concept I might not know in a short comment or in your reply. I'm learning Flutter.
 - Beginner-readable code: clear names, short comments explaining *why*, `const` constructors, nothing clever.
-- Don't add packages without asking. Currently in use: google_fonts, provider, url_launcher (Call / SMS).
+- Don't add packages without asking. Currently in use: google_fonts, provider, url_launcher (Call / SMS), supabase_flutter.
 
 ## Conventions already in the code
 - `utils/constants.dart` holds app strings (`AppStrings`), `bloodGroups` and `bangladeshDistricts`. Spacing, radius and sizes live in `theme/spacing.dart`.
@@ -93,7 +98,8 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 
 ## Commands
 ```sh
-flutter run -d chrome   # preview in Chrome (430 px phone frame)
+flutter run -d chrome   # preview in Chrome (430 px phone frame), all mock
+flutter run -d chrome --dart-define-from-file=env.json   # with Supabase auth
 flutter analyze         # must pass after every task
 flutter test            # must pass after every task
 ```

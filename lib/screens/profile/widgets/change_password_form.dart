@@ -98,7 +98,11 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
               controller: _confirmController,
               isPassword: true,
               textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
+              // No autofill hint here. In Chrome, Flutter turns each hint
+              // into the id and name of a hidden <input> in one <form>. Two
+              // "new-password" inputs with the same id confused the
+              // browser, and after a failed attempt the New password field
+              // stopped taking edits. Each hint is used once per form.
               validator: (value) =>
                   Validators.confirmPassword(value, _newController.text),
               onSubmitted: (_) => _submit(),

@@ -15,8 +15,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.bloodbank"
+        // The id Android and app stores know Reddify by. It differs from
+        // namespace (the Kotlin package), which can stay as it is.
+        applicationId = "com.groupseven.reddify"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

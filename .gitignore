@@ -49,4 +49,6 @@ app.*.map.json
 .claude/
 env.json
 android/app/google-services.json
+# Supabase CLI's local cache (linked project ref, versions).
+supabase/.temp/
 

@@ -6,12 +6,14 @@ import 'data/mock/mock_auth_repository.dart';
 import 'data/mock/mock_donation_repository.dart';
 import 'data/mock/mock_donor_repository.dart';
 import 'data/mock/mock_interest_repository.dart';
+import 'data/mock/mock_push_notifications.dart';
 import 'data/mock/mock_request_repository.dart';
 import 'data/mock/mock_store.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/donation_repository.dart';
 import 'data/repositories/donor_repository.dart';
 import 'data/repositories/interest_repository.dart';
+import 'data/repositories/push_notifications.dart';
 import 'data/repositories/request_repository.dart';
 import 'providers/auth_provider.dart';
 import 'providers/main_tab_provider.dart';
@@ -26,6 +28,7 @@ import 'theme/app_theme.dart';
 import 'utils/app_routes.dart';
 import 'utils/constants.dart';
 import 'widgets/phone_frame.dart';
+import 'widgets/push_message_listener.dart';
 
 /// The root widget of Reddify.
 ///
@@ -39,6 +42,7 @@ class ReddifyApp extends StatefulWidget {
     this.donationRepositoryBuilder,
     this.requestRepositoryBuilder,
     this.interestRepositoryBuilder,
+    this.pushNotificationsBuilder,
   });
 
   /// Makes the AuthRepository. main.dart passes a Supabase one when
@@ -60,6 +64,10 @@ class ReddifyApp extends StatefulWidget {
   /// donate?"), like [authRepositoryBuilder].
   final InterestRepository Function(MockStore store)? interestRepositoryBuilder;
 
+  /// Makes the push notifications. main.dart passes the Firebase one on
+  /// Android in Supabase mode; otherwise nothing arrives (the mock).
+  final PushNotifications Function()? pushNotificationsBuilder;
+
   @override
   State<ReddifyApp> createState() => _ReddifyAppState();
 }
@@ -70,6 +78,18 @@ class _ReddifyAppState extends State<ReddifyApp> {
   // One shared in-memory "database" for every mock repository, so a donor
   // profile saved by one is seen by the others.
   final MockStore _store = MockStore();
+
+  // Handles to the Navigator and the snackbar host, so push notifications
+  // (PushMessageListener, which sits above the Navigator) can open screens
+  // and show snackbars.
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
+  PushNotifications _createPushNotifications() {
+    final builder = widget.pushNotificationsBuilder;
+    return builder == null ? MockPushNotifications() : builder();
+  }
 
   // Supabase or mock accounts, donor profiles, donations, requests and
   // "I'm Interested" responses; see BackendConfig.
@@ -128,6 +148,7 @@ class _ReddifyAppState extends State<ReddifyApp> {
               _createRequestRepository(context.read<DonorRepository>()),
         ),
         Provider<InterestRepository>(create: _createInterestRepository),
+        Provider<PushNotifications>(create: (_) => _createPushNotifications()),
         // ChangeNotifierProvider: also rebuilds listeners when it changes.
         // `..restoreSession()` (Dart's cascade) calls restoreSession on
         // the new AuthProvider and still hands the provider itself to
@@ -136,6 +157,7 @@ class _ReddifyAppState extends State<ReddifyApp> {
           create: (context) => AuthProvider(
             _createAuthRepository(),
             context.read<DonorRepository>(),
+            push: context.read<PushNotifications>(),
           )..restoreSession(),
         ),
         // Which bottom navigation tab is showing. Up here (not inside the
@@ -146,9 +168,18 @@ class _ReddifyAppState extends State<ReddifyApp> {
         title: AppStrings.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        navigatorKey: _navigatorKey,
+        scaffoldMessengerKey: _messengerKey,
         // `builder` wraps whatever page is showing (the Navigator), so every
-        // screen, dialog and snackbar appears inside the phone frame.
-        builder: (context, child) => PhoneFrame(child: child!),
+        // screen, dialog and snackbar appears inside the phone frame. The
+        // listener shows pushes and opens the screen a tapped push is for.
+        builder: (context, child) => PhoneFrame(
+          child: PushMessageListener(
+            navigatorKey: _navigatorKey,
+            messengerKey: _messengerKey,
+            child: child!,
+          ),
+        ),
         // Named routes (the table is appRoutes, below). Screens open each
         // other with Navigator.pushNamed(context, name), which puts the new
         // screen on top of a stack; pop() goes back.

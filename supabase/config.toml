@@ -1,0 +1,10 @@
+# Supabase CLI settings. Only what this project needs; everything else
+# keeps the CLI's defaults. The real project is the one linked with
+# `npx supabase link` (stored in supabase/.temp, not committed).
+project_id = "reddify"
+
+# The database calls send-push with its own shared secret (x-push-secret).
+# Supabase's JWT check is off because the public anon key would pass it.
+# See supabase/functions/send-push/index.ts.
+[functions.send-push]
+verify_jwt = false

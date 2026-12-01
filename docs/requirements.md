@@ -182,6 +182,9 @@ Push notifications use Firebase Cloud Messaging, sent by Supabase Edge Functions
 - **"Receive alerts" switch:** independent of availability; default ON.
 - **No direct alert to a single donor** in version 1.
 - **Rate limits:** the 15-day emergency limit is enforced on the server, not only in the app.
+- **"Did you donate?" reminder (agreed 1 Dec 2026):** 12 hours after the first question, if it is still unanswered.
+- **Fulfilled (agreed 1 Dec 2026):** interested donors who haven't been asked yet get one combined push, "This request was closed by the seeker. Did you donate?", which counts as the question. Cancelled sends only the closed message.
+- **Personal pushes:** request closed and "Did you donate?" go to the donor even with "Receive alerts" OFF; the switch covers request and emergency alerts only.
 
 ## Postponed and out of scope
 

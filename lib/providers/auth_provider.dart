@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/donor_repository.dart';
+import '../data/repositories/push_notifications.dart';
 import '../models/donor.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
@@ -15,6 +16,9 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider(
     this._authRepository,
     this._donorRepository, {
+    // A private field filled from a named parameter: callers still write
+    // `push: ...` (Dart drops the underscore from the parameter's name).
+    this._push,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -22,6 +26,10 @@ class AuthProvider extends ChangeNotifier {
   // Supabase versions can be swapped in later from app.dart.
   final AuthRepository _authRepository;
   final DonorRepository _donorRepository;
+
+  /// Saves this device's push token after login and removes it on logout.
+  /// Null (most tests) means no push notifications.
+  final PushNotifications? _push;
 
   /// Gives the current time. Tests pass a fixed one.
   final DateTime Function() _clock;
@@ -84,7 +92,10 @@ class AuthProvider extends ChangeNotifier {
     _isRestoring = true;
     try {
       final user = await _authRepository.restoreSession();
-      if (user != null) await _setUser(user);
+      if (user != null) {
+        await _setUser(user);
+        _startPush();
+      }
     } catch (_) {
       _currentUser = null;
       _donorProfile = null;
@@ -104,6 +115,7 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       await _setUser(user);
+      _startPush();
     });
   }
 
@@ -121,6 +133,7 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       _donorProfile = null; // A new account is never a donor yet.
+      _startPush();
     });
   }
 
@@ -204,11 +217,29 @@ class AuthProvider extends ChangeNotifier {
     _donorProfile = null;
     _errorMessage = null;
     notifyListeners(); // Screens watching us switch to the logged-out view.
+    // Remove this phone's push token *before* the session ends: the
+    // server only lets a logged-in user delete their own token.
+    try {
+      await _push?.stop();
+    } catch (_) {
+      // Offline, or no notifications here: logging out still goes on.
+    }
     try {
       await _authRepository.logOut();
     } catch (_) {
       // See above: nothing useful to tell the user.
     }
+  }
+
+  /// Starts push notifications for the user who just logged in.
+  ///
+  /// Not awaited: asking for permission shows a dialog and saving the
+  /// token needs the network, and neither should hold up logging in. Any
+  /// error is ignored; the next login tries again.
+  void _startPush() {
+    final push = _push;
+    if (push == null) return;
+    push.start().catchError((Object _) {});
   }
 
   /// Makes [user] the logged-in user and loads their donor profile.

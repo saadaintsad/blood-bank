@@ -1,8 +1,11 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'data/backend_config.dart';
+import 'data/supabase/fcm_push_notifications.dart';
 import 'data/supabase/supabase_auth_repository.dart';
 import 'data/supabase/supabase_donation_repository.dart';
 import 'data/supabase/supabase_donor_repository.dart';
@@ -13,9 +16,9 @@ import 'data/supabase/supabase_request_repository.dart';
 ///
 /// With `--dart-define-from-file=env.json` (the "Supabase" launch
 /// configuration) accounts, donor profiles, donations, blood requests and
-/// "I'm Interested" responses are stored in Supabase. Without it the
-/// whole app runs on mock data. See
-/// data/backend_config.dart.
+/// "I'm Interested" responses are stored in Supabase, and on an Android
+/// phone push notifications come through Firebase. Without it the whole
+/// app runs on mock data. See data/backend_config.dart.
 Future<void> main() async {
   const config = BackendConfig.fromEnvironment;
 
@@ -34,6 +37,14 @@ Future<void> main() async {
   );
 
   final client = Supabase.instance.client;
+
+  // Push notifications are Android only (no web push). kIsWeb is true in
+  // Chrome; defaultTargetPlatform says which OS the app runs on.
+  // initializeApp() with no options reads android/app/google-services.json
+  // (built in by the google-services Gradle plugin).
+  final pushOnThisDevice =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  if (pushOnThisDevice) await Firebase.initializeApp();
   runApp(
     ReddifyApp(
       authRepositoryBuilder: (_) => SupabaseAuthRepository(client),
@@ -41,6 +52,10 @@ Future<void> main() async {
       donationRepositoryBuilder: (_) => SupabaseDonationRepository(client),
       requestRepositoryBuilder: (_) => SupabaseRequestRepository(client),
       interestRepositoryBuilder: (_) => SupabaseInterestRepository(client),
+      // null: the mock, which receives nothing (Chrome).
+      pushNotificationsBuilder: pushOnThisDevice
+          ? () => FcmPushNotifications(client)
+          : null,
     ),
   );
 }

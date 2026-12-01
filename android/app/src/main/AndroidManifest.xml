@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this to reach Supabase and Firebase.
+         (Debug builds get it automatically, release builds don't.) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Android 13+ asks the user before an app may show notifications.
          The app asks after login (FcmPushNotifications.start). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

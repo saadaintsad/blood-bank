@@ -48,4 +48,5 @@ app.*.map.json
 .widget_preview/
 .claude/
 env.json
+android/app/google-services.json
 

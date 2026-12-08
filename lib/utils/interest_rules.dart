@@ -30,8 +30,12 @@ DateTime hiddenUntil(DonorResponse response) {
 }
 
 /// True while the donor is hidden from search because of [response].
+/// Answering "Did you donate?" (Yes or No) ends the window at once: No
+/// returns the donor to their previous status, Yes makes them Yellow.
+/// Same as response_blocks_donor() in Supabase.
 bool isInHiddenWindow(DonorResponse response, DateTime now) {
-  return !now.isBefore(response.tappedAt) &&
+  return !response.isAnswered &&
+      !now.isBefore(response.tappedAt) &&
       now.isBefore(hiddenUntil(response));
 }
 

@@ -11,6 +11,7 @@ void main() {
     String donorId = 'donor-1',
     DateTime? tappedAt,
     DateTime? endedEarlyAt,
+    DateTime? answeredAt,
   }) {
     final at = tappedAt ?? tap;
     return DonorResponse(
@@ -20,6 +21,7 @@ void main() {
       tappedAt: at,
       askDonatedAt: at.add(const Duration(hours: 10)),
       endedEarlyAt: endedEarlyAt,
+      answeredAt: answeredAt,
     );
   }
 
@@ -45,6 +47,19 @@ void main() {
     test('ending "early" after the window is over changes nothing', () {
       final r = response(endedEarlyAt: DateTime(2026, 11, 28, 20, 0));
       expect(hiddenUntil(r), DateTime(2026, 11, 28, 13, 0));
+    });
+
+    // A request marked Fulfilled asks "Did you donate?" at once, so the
+    // donor can answer inside the 3 hours. Any answer ends the window.
+    test('an answer inside the 3 hours ends the window', () {
+      final r = response(answeredAt: DateTime(2026, 11, 28, 10, 45));
+      expect(isInHiddenWindow(r, DateTime(2026, 11, 28, 10, 45)), isFalse);
+      expect(isInHiddenWindow(r, DateTime(2026, 11, 28, 12, 0)), isFalse);
+    });
+
+    test('an unanswered response stays hidden for the 3 hours', () {
+      final r = response();
+      expect(isInHiddenWindow(r, DateTime(2026, 11, 28, 12, 59)), isTrue);
     });
   });
 

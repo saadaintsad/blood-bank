@@ -270,4 +270,103 @@ void main() {
       );
     });
   });
+
+  // The bug report: a donor tapped, the seeker marked the request
+  // Fulfilled, and the donor answered No, all inside the 3 hours. They
+  // must be back in search at once and free to respond again.
+  group('closing and answering inside the 3 hours', () {
+    final tappedAt = morning; // 10 AM
+    final closedAt = DateTime(2026, 11, 28, 10, 30);
+    final answeredAt = DateTime(2026, 11, 28, 10, 45);
+
+    /// Sample Donor taps, then Sample Requester closes request-1.
+    Future<String> tapThenClose(RequestStatus status) async {
+      store.now = tappedAt;
+      final id = await tapOnRequestOne();
+      store.now = closedAt;
+      await requests.closeRequest(
+        'request-1',
+        userId: 'user-3',
+        status: status,
+      );
+      return id;
+    }
+
+    /// A new open B+ request from Sample Seeker, like the second post in
+    /// the bug report.
+    Future<String> postAgain() async {
+      final request = await requests.createRequest(
+        NewBloodRequest(
+          ownerId: 'user-1',
+          patientName: 'Test Patient',
+          bloodGroup: 'B+',
+          unitsNeeded: 1,
+          hospital: 'Test Hospital',
+          district: 'Dhaka',
+          requiredDate: DateTime(2026, 11, 30),
+          contactPhone: '01700000001',
+        ),
+      );
+      return request.id;
+    }
+
+    test('Fulfilled then No: back in search and can tap again', () async {
+      final id = await tapThenClose(RequestStatus.fulfilled);
+      store.now = answeredAt;
+
+      await interests.answerDonateQuestion(
+        id,
+        donorId: 'user-2',
+        donated: false,
+      );
+
+      expect(await appearsInSearch('user-2'), isTrue);
+      final profile = store.donorProfilesByUserId['user-2']!;
+      expect(profile.status, DonorStatus.available);
+
+      final newRequestId = await postAgain();
+      final response = await interests.expressInterest(
+        newRequestId,
+        donorId: 'user-2',
+      );
+      expect(response.requestId, newRequestId);
+    });
+
+    test('Fulfilled then Yes: shows in search as Yellow', () async {
+      final id = await tapThenClose(RequestStatus.fulfilled);
+      store.now = answeredAt;
+
+      await interests.answerDonateQuestion(
+        id,
+        donorId: 'user-2',
+        donated: true,
+        donationDate: DateTime(2026, 11, 28),
+      );
+
+      final results = await donors.searchDonors(
+        const DonorSearchFilters(bloodGroup: 'B+', district: 'Dhaka'),
+        viewerId: 'user-1',
+      );
+      final sampleDonor = results.singleWhere((d) => d.donorId == 'user-2');
+      expect(sampleDonor.status, DonorStatus.recentlyDonated);
+    });
+
+    test('Fulfilled, not answered yet: still hidden', () async {
+      await tapThenClose(RequestStatus.fulfilled);
+      store.now = answeredAt;
+      expect(await appearsInSearch('user-2'), isFalse);
+
+      // Past the 3 hours the open question still hides them (24 h).
+      store.now = DateTime(2026, 11, 28, 14);
+      expect(await appearsInSearch('user-2'), isFalse);
+    });
+
+    test('Cancelled: visible at once, no question (unchanged)', () async {
+      await tapThenClose(RequestStatus.cancelled);
+      expect(await appearsInSearch('user-2'), isTrue);
+
+      final questions = await interests.getDonateQuestions('user-2');
+      expect(questions.map((q) => q.request.id), isNot(contains('request-1')));
+    });
+  });
 }

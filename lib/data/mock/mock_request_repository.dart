@@ -133,13 +133,29 @@ class MockRequestRepository implements RequestRepository {
     final dateError = requiredDateError(draft.requiredDate, _store.now);
     if (dateError != null) throw RequestException(dateError);
 
+    // Same as check_request_hospital(): a picked hospital must be on the
+    // list and in the request's district, and its listed name is stored.
+    final hospitalId = draft.hospitalId;
+    final hospital = hospitalId == null
+        ? null
+        : _store.hospitalsById[hospitalId];
+    if (hospitalId != null && hospital == null) {
+      throw const RequestException(hospitalNotFoundMessage);
+    }
+    if (hospital != null && hospital.district != draft.district) {
+      throw const RequestException(hospitalWrongDistrictMessage);
+    }
+
     final request = BloodRequest(
       id: _store.createRequestId(),
       ownerId: draft.ownerId,
       patientName: draft.patientName,
       bloodGroup: draft.bloodGroup,
       unitsNeeded: draft.unitsNeeded,
-      hospital: draft.hospital,
+      hospital: hospital?.name ?? draft.hospital,
+      hospitalId: hospital?.id,
+      hospitalLatitude: hospital?.latitude,
+      hospitalLongitude: hospital?.longitude,
       district: draft.district,
       requiredDate: draft.requiredDate,
       contactPhone: draft.contactPhone,

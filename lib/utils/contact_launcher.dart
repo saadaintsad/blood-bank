@@ -1,4 +1,4 @@
-/// Opens the phone's dialer, the SMS app or a web page.
+/// Opens the phone's dialer, the SMS app, a web page or Google Maps.
 library;
 
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +22,15 @@ Future<bool> sendSms(String phone) {
 /// On the web it opens a new tab. Returns false if nothing could open it.
 Future<bool> openWebPage(Uri url) {
   return _open(url, mode: LaunchMode.inAppBrowserView);
+}
+
+/// Opens a Google Maps link (see utils/directions.dart) outside Reddify:
+/// in the Maps app on Android, in a new tab on the web. Returns false if
+/// nothing could open it.
+Future<bool> openMaps(Uri url) {
+  // externalApplication hands the link to Android, which picks the Maps
+  // app. The in-app browser view would show the web map instead.
+  return _open(url, mode: LaunchMode.externalApplication);
 }
 
 Future<bool> _open(

@@ -13,13 +13,19 @@ class NewBloodRequest {
     required this.requiredDate,
     required this.contactPhone,
     this.notes,
+    this.hospitalId,
   });
 
   final String ownerId;
   final String patientName;
   final String bloodGroup;
   final int unitsNeeded;
+  /// The hospital's name. For a hospital picked from the list, its name
+  /// on the list (the database copies it from the list anyway).
   final String hospital;
+
+  /// The picked hospital's id, or null for "Other (type the name)".
+  final String? hospitalId;
   final String district;
   final DateTime requiredDate;
 

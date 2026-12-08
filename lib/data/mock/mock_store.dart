@@ -3,11 +3,13 @@ import '../../models/donation.dart';
 import '../../models/donor.dart';
 import '../../models/donor_response.dart';
 import '../../models/enums.dart';
+import '../../models/hospital.dart';
 import '../../models/user.dart';
 import '../../utils/donation_history.dart';
 import '../../utils/eligibility.dart';
 import '../../utils/request_rules.dart';
 import 'sample_donors.dart';
+import 'sample_hospitals.dart';
 import 'sample_requests.dart';
 import 'sample_users.dart';
 
@@ -40,6 +42,9 @@ class MockStore {
       donorProfilesByUserId[profile.userId] = profile;
       addRegistrationDonation(profile);
     }
+    for (final hospital in sampleHospitals) {
+      hospitalsById[hospital.id] = hospital;
+    }
     for (final request in sampleRequests(this.today)) {
       requestsById[request.id] = request;
     }
@@ -71,6 +76,9 @@ class MockStore {
 
   /// Donor profiles, looked up by the AppUser id they belong to.
   final Map<String, DonorProfile> donorProfilesByUserId = {};
+
+  /// The hospital list (the sample hospitals), looked up by id.
+  final Map<String, Hospital> hospitalsById = {};
 
   /// Blood requests, looked up by their id.
   final Map<String, BloodRequest> requestsById = {};

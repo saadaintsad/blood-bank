@@ -2,9 +2,11 @@ import '../../models/blood_request.dart';
 import '../../models/donor_response.dart';
 import '../../models/enums.dart';
 import '../../utils/interest_rules.dart';
+import 'sample_hospitals.dart';
 
 // SAMPLE DATA: two open blood requests in Dhaka and one fulfilled one.
-// Patients, hospitals and numbers are placeholders.
+// Patients, hospitals and numbers are placeholders. request-1's hospital
+// is on the sample hospital list (sample_hospitals.dart).
 //
 // - request-1 belongs to Sample Requester (01700000003 / demo1234). Log in
 //   as them to see donors' phone numbers in Find Blood, and the two
@@ -29,7 +31,12 @@ List<BloodRequest> sampleRequests(DateTime today) {
       patientName: 'Sample Patient',
       bloodGroup: 'B+',
       unitsNeeded: 2,
-      hospital: 'Sample Hospital',
+      // Picked from the hospital list, so "Get directions" uses its exact
+      // point. The other samples were typed in ("Other").
+      hospital: sampleHospitals.first.name,
+      hospitalId: sampleHospitals.first.id,
+      hospitalLatitude: sampleHospitals.first.latitude,
+      hospitalLongitude: sampleHospitals.first.longitude,
       district: 'Dhaka',
       requiredDate: inDays(1),
       contactPhone: '01700000003',

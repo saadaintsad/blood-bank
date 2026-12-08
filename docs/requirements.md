@@ -142,7 +142,9 @@ Store this table in Supabase as a lookup table so the matching queries and the E
 Requests go live immediately with no approval step, and only the poster can close them.
 
 - **Who can post:** any logged-in user.
-- **Fields:** patient name, blood group, units needed, hospital (free text), district, required date, contact phone, notes.
+- **Fields:** patient name, blood group, units needed, district, hospital, required date, contact phone, notes.
+- **Hospital (agreed 8 Dec 2026):** picked from our own hospital list for the chosen district, or "Other (type the name)" for free text. Districts with no hospitals on the list ask for the name as free text. The list is seeded from OpenStreetMap (Dhaka district first) and changed only from the Supabase Dashboard. The app credits it: "Hospital data © OpenStreetMap contributors".
+- **Get directions:** Request details has a "Get directions" button for the seeker and donors. It opens Google Maps with directions to the hospital's exact point when it is on the list, otherwise to a search for "hospital name, district". Maps uses the phone's location; Reddify asks for no location permission.
 - **Status:** Open → Fulfilled, or Open → Cancelled.
 - **Auto-expiry:** a request closes itself 48 hours after its required date.
 - **Limits:** at most 3 open requests per user; the required date cannot be in the past. Enforce both in the database, not only in the app.
@@ -190,7 +192,7 @@ Push notifications use Firebase Cloud Messaging, sent by Supabase Edge Functions
 
 These are not in version 1:
 
-- Hospital directory, possibly from an API later. OpenStreetMap's free Overpass API is one option.
+- A full hospital directory screen (browsing, details, other districts). Version 1 has only the hospital list behind the Post Request picker.
 - Health tips, About, Contact/Feedback and Privacy screens.
 - Forgot password.
 - Reporting fake profiles or requests.

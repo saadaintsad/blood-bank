@@ -2,12 +2,14 @@ import 'package:bloodbank/app.dart';
 import 'package:bloodbank/data/mock/mock_auth_repository.dart';
 import 'package:bloodbank/data/mock/mock_donation_repository.dart';
 import 'package:bloodbank/data/mock/mock_donor_repository.dart';
+import 'package:bloodbank/data/mock/mock_hospital_repository.dart';
 import 'package:bloodbank/data/mock/mock_interest_repository.dart';
 import 'package:bloodbank/data/mock/mock_request_repository.dart';
 import 'package:bloodbank/data/mock/mock_store.dart';
 import 'package:bloodbank/data/mock/sample_users.dart';
 import 'package:bloodbank/data/repositories/donation_repository.dart';
 import 'package:bloodbank/data/repositories/donor_repository.dart';
+import 'package:bloodbank/data/repositories/hospital_repository.dart';
 import 'package:bloodbank/data/repositories/interest_repository.dart';
 import 'package:bloodbank/data/repositories/request_repository.dart';
 import 'package:bloodbank/providers/auth_provider.dart';
@@ -80,6 +82,9 @@ void main() {
           ),
           Provider<InterestRepository>.value(
             value: MockInterestRepository(store, delay: Duration.zero),
+          ),
+          Provider<HospitalRepository>.value(
+            value: MockHospitalRepository(store, delay: Duration.zero),
           ),
           Provider<DonationRepository>.value(
             value: MockDonationRepository(store, delay: Duration.zero),

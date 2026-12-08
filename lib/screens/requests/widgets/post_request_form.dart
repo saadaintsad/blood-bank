@@ -15,6 +15,7 @@ import '../../../widgets/date_field.dart';
 import '../../../widgets/labelled_field.dart';
 import '../../../widgets/privacy_note.dart';
 import '../../../widgets/searchable_dropdown.dart';
+import 'hospital_picker.dart';
 import 'units_stepper.dart';
 
 /// The Post Request form, in three cards: patient, where and when, and
@@ -103,17 +104,6 @@ class _PostRequestFormState extends State<PostRequestForm> {
           _Section(
             title: 'Where and when',
             children: [
-              AppTextField(
-                label: 'Hospital',
-                hint: 'Hospital name',
-                icon: Icons.local_hospital_outlined,
-                initialValue: post.hospital,
-                maxLength: maxHospitalLength,
-                onChanged: (value) => post.hospital = value,
-                validator: (value) =>
-                    Validators.requiredField(value, fieldName: 'Hospital'),
-              ),
-              gap,
               LabelledField(
                 label: 'District',
                 child: SearchableDropdown(
@@ -125,6 +115,9 @@ class _PostRequestFormState extends State<PostRequestForm> {
                   onSelected: post.setDistrict,
                 ),
               ),
+              gap,
+              // After the district: its hospitals fill the list.
+              const HospitalPicker(),
               gap,
               LabelledField(
                 label: 'Required date',

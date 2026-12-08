@@ -9,6 +9,7 @@ import 'data/supabase/fcm_push_notifications.dart';
 import 'data/supabase/supabase_auth_repository.dart';
 import 'data/supabase/supabase_donation_repository.dart';
 import 'data/supabase/supabase_donor_repository.dart';
+import 'data/supabase/supabase_hospital_repository.dart';
 import 'data/supabase/supabase_interest_repository.dart';
 import 'data/supabase/supabase_request_repository.dart';
 
@@ -52,6 +53,7 @@ Future<void> main() async {
       donationRepositoryBuilder: (_) => SupabaseDonationRepository(client),
       requestRepositoryBuilder: (_) => SupabaseRequestRepository(client),
       interestRepositoryBuilder: (_) => SupabaseInterestRepository(client),
+      hospitalRepositoryBuilder: (_) => SupabaseHospitalRepository(client),
       // null: the mock, which receives nothing (Chrome).
       pushNotificationsBuilder: pushOnThisDevice
           ? () => FcmPushNotifications(client)

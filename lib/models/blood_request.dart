@@ -18,6 +18,9 @@ class BloodRequest {
     required this.createdAt,
     this.contactPhone,
     this.notes,
+    this.hospitalId,
+    this.hospitalLatitude,
+    this.hospitalLongitude,
     this.status = RequestStatus.open,
   });
 
@@ -34,8 +37,18 @@ class BloodRequest {
   /// Bags of blood needed.
   final int unitsNeeded;
 
-  /// Free text, e.g. the hospital's name.
+  /// The hospital's name: from the hospital list, or typed in when the
+  /// seeker chose "Other". Always filled in.
   final String hospital;
+
+  /// The hospital on our list (models/hospital.dart), or null when the
+  /// name was typed in.
+  final String? hospitalId;
+
+  /// Where the listed hospital is, for "Get directions". Null when
+  /// [hospitalId] is null; directions then search for the name instead.
+  final double? hospitalLatitude;
+  final double? hospitalLongitude;
 
   final String district;
 
@@ -66,6 +79,9 @@ class BloodRequest {
       bloodGroup: bloodGroup,
       unitsNeeded: unitsNeeded,
       hospital: hospital,
+      hospitalId: hospitalId,
+      hospitalLatitude: hospitalLatitude,
+      hospitalLongitude: hospitalLongitude,
       district: district,
       requiredDate: requiredDate,
       contactPhone: contactPhone,

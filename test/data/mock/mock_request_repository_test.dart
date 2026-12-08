@@ -18,14 +18,20 @@ void main() {
     repository = MockRequestRepository(store, delay: Duration.zero);
   });
 
-  NewBloodRequest draft({String ownerId = 'user-1', DateTime? requiredDate}) {
+  NewBloodRequest draft({
+    String ownerId = 'user-1',
+    DateTime? requiredDate,
+    String? hospitalId,
+    String district = 'Sylhet',
+  }) {
     return NewBloodRequest(
       ownerId: ownerId,
       patientName: 'Test Patient',
       bloodGroup: 'A+',
       unitsNeeded: 2,
       hospital: 'Test Hospital',
-      district: 'Sylhet',
+      hospitalId: hospitalId,
+      district: district,
       requiredDate: requiredDate ?? DateTime(2026, 11, 29),
       contactPhone: '01700000001',
     );
@@ -43,6 +49,57 @@ void main() {
       expect(await repository.getOpenRequests('user-1'), hasLength(1));
     },
   );
+
+  group('hospital from the list', () {
+    test('stores the listed name and point', () async {
+      final request = await repository.createRequest(
+        draft(hospitalId: 'sample-hospital-3', district: 'Dhaka'),
+      );
+
+      expect(request.hospitalId, 'sample-hospital-3');
+      // The listed name wins over whatever was typed.
+      expect(request.hospital, "Sample Children's Hospital");
+      expect(request.hospitalLatitude, 23.7662);
+      expect(request.hospitalLongitude, 90.3589);
+    });
+
+    test('a hospital from another district is refused', () async {
+      expect(
+        () => repository.createRequest(
+          draft(hospitalId: 'sample-hospital-3', district: 'Sylhet'),
+        ),
+        throwsA(
+          isA<RequestException>().having(
+            (e) => e.message,
+            'message',
+            hospitalWrongDistrictMessage,
+          ),
+        ),
+      );
+    });
+
+    test('an unknown hospital is refused', () async {
+      expect(
+        () => repository.createRequest(
+          draft(hospitalId: 'no-such-hospital', district: 'Dhaka'),
+        ),
+        throwsA(
+          isA<RequestException>().having(
+            (e) => e.message,
+            'message',
+            hospitalNotFoundMessage,
+          ),
+        ),
+      );
+    });
+
+    test('a typed-in hospital keeps its name and has no point', () async {
+      final request = await repository.createRequest(draft());
+      expect(request.hospitalId, isNull);
+      expect(request.hospital, 'Test Hospital');
+      expect(request.hospitalLatitude, isNull);
+    });
+  });
 
   test('a required date in the past is refused', () async {
     await expectLater(

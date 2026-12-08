@@ -15,6 +15,15 @@ class AppStrings {
   /// linked from Home.
   static const String bloodBankArticlesUrl =
       'https://www.bloodbank.org.bd/blog';
+
+  /// The hospital list comes from OpenStreetMap, whose licence (ODbL)
+  /// asks us to credit it. Shown under the hospital picker.
+  static const String osmAttribution =
+      'Hospital data © OpenStreetMap contributors';
+
+  /// Where the credit links to: OpenStreetMap's copyright page.
+  static const String osmCopyrightUrl =
+      'https://www.openstreetmap.org/copyright';
 }
 
 /// The eight ABO/Rh blood groups.

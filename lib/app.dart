@@ -5,6 +5,7 @@ import 'app_pages.dart';
 import 'data/mock/mock_auth_repository.dart';
 import 'data/mock/mock_donation_repository.dart';
 import 'data/mock/mock_donor_repository.dart';
+import 'data/mock/mock_hospital_repository.dart';
 import 'data/mock/mock_interest_repository.dart';
 import 'data/mock/mock_push_notifications.dart';
 import 'data/mock/mock_request_repository.dart';
@@ -12,6 +13,7 @@ import 'data/mock/mock_store.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/donation_repository.dart';
 import 'data/repositories/donor_repository.dart';
+import 'data/repositories/hospital_repository.dart';
 import 'data/repositories/interest_repository.dart';
 import 'data/repositories/push_notifications.dart';
 import 'data/repositories/request_repository.dart';
@@ -42,6 +44,7 @@ class ReddifyApp extends StatefulWidget {
     this.donationRepositoryBuilder,
     this.requestRepositoryBuilder,
     this.interestRepositoryBuilder,
+    this.hospitalRepositoryBuilder,
     this.pushNotificationsBuilder,
   });
 
@@ -63,6 +66,10 @@ class ReddifyApp extends StatefulWidget {
   /// Makes the InterestRepository ("I'm Interested" and "Did you
   /// donate?"), like [authRepositoryBuilder].
   final InterestRepository Function(MockStore store)? interestRepositoryBuilder;
+
+  /// Makes the HospitalRepository (the hospital list on Post Request),
+  /// like [authRepositoryBuilder].
+  final HospitalRepository Function(MockStore store)? hospitalRepositoryBuilder;
 
   /// Makes the push notifications. main.dart passes the Firebase one on
   /// Android in Supabase mode; otherwise nothing arrives (the mock).
@@ -108,6 +115,11 @@ class _ReddifyAppState extends State<ReddifyApp> {
     return builder == null ? MockDonationRepository(_store) : builder(_store);
   }
 
+  HospitalRepository _createHospitalRepository() {
+    final builder = widget.hospitalRepositoryBuilder;
+    return builder == null ? MockHospitalRepository(_store) : builder(_store);
+  }
+
   // The mock needs to ask the app's DonorRepository whether a viewer is
   // a donor (for the seeker's phone), so it is passed in.
   RequestRepository _createRequestRepository(DonorRepository donors) {
@@ -148,6 +160,9 @@ class _ReddifyAppState extends State<ReddifyApp> {
               _createRequestRepository(context.read<DonorRepository>()),
         ),
         Provider<InterestRepository>(create: _createInterestRepository),
+        Provider<HospitalRepository>(
+          create: (_) => _createHospitalRepository(),
+        ),
         Provider<PushNotifications>(create: (_) => _createPushNotifications()),
         // ChangeNotifierProvider: also rebuilds listeners when it changes.
         // `..restoreSession()` (Dart's cascade) calls restoreSession on

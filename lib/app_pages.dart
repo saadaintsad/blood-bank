@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'data/repositories/donation_repository.dart';
 import 'data/repositories/donor_repository.dart';
+import 'data/repositories/hospital_repository.dart';
 import 'data/repositories/interest_repository.dart';
 import 'data/repositories/request_repository.dart';
 import 'models/user.dart';
@@ -66,9 +67,11 @@ Widget buildPostRequestPage(BuildContext context) {
   return _forLoggedInUser(
     context,
     (user) => ChangeNotifierProvider(
-      create: (context) =>
-          PostRequestProvider(context.read<RequestRepository>(), owner: user)
-            ..load(),
+      create: (context) => PostRequestProvider(
+        context.read<RequestRepository>(),
+        owner: user,
+        hospitals: context.read<HospitalRepository>(),
+      )..load(),
       child: const PostRequestScreen(),
     ),
   );

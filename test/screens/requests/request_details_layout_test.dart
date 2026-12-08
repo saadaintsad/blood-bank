@@ -68,7 +68,23 @@ void main() {
 
       expect(find.text('Interested donors (2)'), findsOneWidget);
       expect(find.text('Emergency Alert'), findsOneWidget);
+      expect(find.text('Get directions'), findsOneWidget);
       await capture(tester, 'details_seeker_$label');
+    });
+
+    testWidgets('non-donor viewer gets no directions at $label dp', (
+      tester,
+    ) async {
+      const seeker = AppUser(
+        id: 'user-1',
+        name: 'Sample Seeker',
+        phone: '01700000001',
+      );
+      final store = MockStore(today: today, now: afternoon);
+      await pumpAt(tester, width, detailsScreen(store, seeker));
+
+      expect(find.text('Register as Donor'), findsOneWidget);
+      expect(find.text('Get directions'), findsNothing);
     });
 
     testWidgets('seeker view after an alert fits at $label dp', (tester) async {
@@ -86,6 +102,7 @@ void main() {
 
       expect(find.text("I'm Interested"), findsOneWidget);
       expect(find.text('01700000003'), findsOneWidget);
+      expect(find.text('Get directions'), findsOneWidget);
       await capture(tester, 'details_donor_$label');
     });
 

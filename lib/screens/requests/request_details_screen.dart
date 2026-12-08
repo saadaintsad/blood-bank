@@ -12,6 +12,7 @@ import '../../widgets/error_panel.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/message_panel.dart';
 import 'widgets/close_request_flow.dart';
+import 'widgets/directions_button.dart';
 import 'widgets/emergency_alert_card.dart';
 import 'widgets/interest_action.dart';
 import 'widgets/interested_donors_section.dart';
@@ -75,10 +76,14 @@ class RequestDetailsScreen extends StatelessWidget {
 
     final info = RequestInfoCard(request: request, status: provider.status);
     const gap = SizedBox(height: AppSpacing.md);
+    // For the seeker and donors: both may need to get to the hospital.
+    final directions = DirectionsButton(request: request);
 
     return switch (provider.role) {
       RequestViewerRole.owner => [
         info,
+        gap,
+        directions,
         InterestedDonorsSection(
           donors: provider.interestedDonors,
           today: provider.now,
@@ -101,6 +106,8 @@ class RequestDetailsScreen extends StatelessWidget {
       ],
       RequestViewerRole.donor => [
         info,
+        gap,
+        directions,
         gap,
         InterestAction(
           response: provider.myResponse,

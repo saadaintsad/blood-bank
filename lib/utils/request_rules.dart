@@ -37,6 +37,17 @@ const String openRequestLimitMessage =
     'You already have $maxOpenRequests open requests. Mark one Fulfilled '
     'or Cancel it before posting another.';
 
+/// Shown when a picked hospital is not on the list any more. Word for
+/// word the message of check_request_hospital() in
+/// supabase/migrations/20261208000000_hospitals.sql.
+const String hospitalNotFoundMessage =
+    'That hospital is no longer on the list. Choose it again.';
+
+/// Shown when a picked hospital is in another district than the request.
+/// Same as in check_request_hospital().
+const String hospitalWrongDistrictMessage =
+    'That hospital is not in the chosen district.';
+
 /// An error message for the required date, or null when it is fine.
 ///
 /// Today is allowed (blood is often needed the same day); yesterday is not,

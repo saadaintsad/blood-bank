@@ -1,3 +1,4 @@
+import 'package:bloodbank/data/mock/mock_hospital_repository.dart';
 import 'package:bloodbank/data/mock/mock_request_repository.dart';
 import 'package:bloodbank/data/mock/mock_store.dart';
 import 'package:bloodbank/models/enums.dart';
@@ -59,8 +60,52 @@ void main() {
     return repository;
   }
 
+  /// The sample hospital list, without the pretend delay.
+  MockHospitalRepository hospitals() =>
+      MockHospitalRepository(MockStore(today: today), delay: Duration.zero);
+
   for (final width in widths) {
     final label = width.toInt();
+
+    testWidgets('Post Request hospital picker fits at $label dp', (
+      tester,
+    ) async {
+      final repository = await tester.runAsync(() => repositoryWith(1));
+      final post = PostRequestProvider(
+        repository!,
+        owner: requester,
+        hospitals: hospitals(),
+        clock: () => today,
+      );
+      await pumpAt(
+        tester,
+        width,
+        ChangeNotifierProvider.value(
+          value: post,
+          child: const PostRequestScreen(),
+        ),
+      );
+      post.setDistrict('Dhaka');
+      await tester.pumpAndSettle();
+      // The list is shown, with the OpenStreetMap credit under it.
+      expect(find.text('Type or choose a hospital'), findsOneWidget);
+      expect(find.text('Hospital data © OpenStreetMap contributors'),
+          findsOneWidget);
+
+      // "Other" adds the name box.
+      post.chooseOtherHospital();
+      await tester.pumpAndSettle();
+      expect(find.text('Hospital name'), findsWidgets);
+      await capture(tester, 'post_request_hospital_$label');
+
+      // A district without a list goes straight to the name box.
+      post.setDistrict('Khulna');
+      await tester.pumpAndSettle();
+      expect(find.text('No hospital list for Khulna yet. Type the name.'),
+          findsOneWidget);
+      expect(find.text('Hospital data © OpenStreetMap contributors'),
+          findsNothing);
+    });
 
     testWidgets('Post Request form fits at $label dp', (tester) async {
       final repository = await tester.runAsync(() => repositoryWith(1));
@@ -71,6 +116,7 @@ void main() {
           create: (_) => PostRequestProvider(
             repository!,
             owner: requester,
+            hospitals: hospitals(),
             clock: () => today,
           )..load(),
           child: const PostRequestScreen(),
@@ -95,6 +141,7 @@ void main() {
           create: (_) => PostRequestProvider(
             repository!,
             owner: requester,
+            hospitals: hospitals(),
             clock: () => today,
           )..load(),
           child: const PostRequestScreen(),

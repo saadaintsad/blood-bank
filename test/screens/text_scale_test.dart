@@ -30,8 +30,11 @@ import '../helpers/layout_helpers.dart';
 void main() {
   const width = 360.0;
   const textScale = 1.3;
-  final today = DateTime(2026, 11, 28);
-  final now = DateTime(2026, 11, 28, 10);
+  // The real date, not a fixed one: this test opens screens through the
+  // real routes, whose providers read the real clock (DateTime.now). With
+  // a fixed past date, sample requests would show as expired.
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
 
   const seekerPhone = '01700000001';
   const donorPhone = '01700000002';

@@ -10,6 +10,11 @@ class AppStrings {
 
   static const String appName = 'Reddify';
   static const String tagline = 'Every drop finds its way.';
+
+  /// Articles (tips and news) on Bangladesh's government blood bank site,
+  /// linked from Home.
+  static const String bloodBankArticlesUrl =
+      'https://www.bloodbank.org.bd/blog';
 }
 
 /// The eight ABO/Rh blood groups.

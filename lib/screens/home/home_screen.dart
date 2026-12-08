@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/spacing.dart';
 import '../../utils/constants.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/articles_link_card.dart';
 import '../../widgets/home_footer.dart';
 import '../../widgets/home_hero.dart';
 import '../../widgets/section_header.dart';
@@ -36,6 +37,8 @@ class HomeScreen extends StatelessWidget {
             _buildHowItWorks(),
             const SizedBox(height: AppSpacing.lg),
             _buildWhyReddify(),
+            const SizedBox(height: AppSpacing.lg),
+            _buildLearnMore(),
             const SizedBox(height: AppSpacing.xxl),
             const HomeFooter(),
           ],
@@ -87,6 +90,24 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// "Learn more": a link to the articles on bloodbank.org.bd.
+  Widget _buildLearnMore() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: SectionHeader(title: 'Learn more'),
+          ),
+          SizedBox(height: AppSpacing.sm),
+          ArticlesLinkCard(),
         ],
       ),
     );

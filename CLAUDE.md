@@ -81,7 +81,7 @@ The look comes from the printed donor cards that campus blood clubs hand out: **
 - New logic in `utils/`, `providers/` or `data/` gets unit tests in `test/` (same folder layout).
 - Explain any Flutter concept I might not know in a short comment or in your reply. I'm learning Flutter.
 - Beginner-readable code: clear names, short comments explaining *why*, `const` constructors, nothing clever.
-- Don't add packages without asking. Currently in use: google_fonts, provider, url_launcher (Call / SMS), supabase_flutter, firebase_core, firebase_messaging (push, Android only).
+- Don't add packages without asking. Currently in use: google_fonts, provider, url_launcher (Call / SMS), supabase_flutter, firebase_core, firebase_messaging (push, Android only). Dev only: flutter_launcher_icons (app icons).
 
 ## Conventions already in the code
 - `utils/constants.dart` holds app strings (`AppStrings`), `bloodGroups` and `bangladeshDistricts`. Spacing, radius and sizes live in `theme/spacing.dart`.
@@ -108,4 +108,5 @@ flutter analyze         # must pass after every task
 flutter test            # must pass after every task
 flutter run -d <phone> --dart-define-from-file=env.json   # Android, with push
 npx supabase functions deploy send-push --no-verify-jwt   # after editing the function
+python tool/generate_icons.py && dart run flutter_launcher_icons   # rebuild app + notification icons
 ```

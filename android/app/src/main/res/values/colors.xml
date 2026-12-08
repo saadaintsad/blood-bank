@@ -3,4 +3,5 @@
     <!-- Brand crimson (AppColors in lib/theme/colors.dart), used to tint
          the push notification icon. -->
     <color name="notification_crimson">#A3122A</color>
+    <color name="ic_launcher_background">#A3122A</color>
 </resources>
